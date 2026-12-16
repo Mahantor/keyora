@@ -1,0 +1,300 @@
+.button, .button-small {
+  margin: 10px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  position: relative;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  width: -moz-available;
+  width: -webkit-fill-available;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.theme-normal .button, .theme-normal .button-small {
+  background: #151a21;
+  border: #232b36 1px solid;
+  color: #e6edf6;
+}
+.theme-accessibility .button, .theme-accessibility .button-small {
+  background: #0d1117;
+  border: #232b36 1px solid;
+  color: #ffffff;
+}
+.theme-dark .button, .theme-dark .button-small {
+  background: #121821;
+  border: rgba(148,163,184,0.18) 1px solid;
+  color: #e6edf6;
+}
+.theme-simple .button, .theme-simple .button-small {
+  background: #151a21;
+  border: #232b36 1px solid;
+  color: #e6edf6;
+}
+.theme-compact .button, .theme-compact .button-small {
+  background: #151a21;
+  border: #232b36 1px solid;
+  color: #e6edf6;
+}
+.theme-flat .button, .theme-flat .button-small {
+  background: #151a21;
+  border: #232b36 1px solid;
+  color: #e6edf6;
+}
+.theme-normal .button:hover, .theme-normal .button-small:hover {
+  border-color: #2a3546;
+  color: #6ea8ff;
+  box-shadow: 0 1px 6px rgba(12, 59, 120, 0.12);
+}
+.theme-accessibility .button:hover, .theme-accessibility .button-small:hover {
+  border-color: yellow;
+  color: yellow;
+  box-shadow: 0 1px 6px rgba(12, 59, 120, 0.12);
+}
+.theme-dark .button:hover, .theme-dark .button-small:hover {
+  border-color: #242d3d;
+  color: #8fc0ff;
+  box-shadow: 0 1px 6px rgba(12, 59, 120, 0.12);
+}
+.theme-simple .button:hover, .theme-simple .button-small:hover {
+  border-color: #2a3546;
+  color: #6ea8ff;
+  box-shadow: 0 1px 6px rgba(12, 59, 120, 0.12);
+}
+.theme-compact .button:hover, .theme-compact .button-small:hover {
+  border-color: #2a3546;
+  color: #6ea8ff;
+  box-shadow: 0 1px 6px rgba(12, 59, 120, 0.12);
+}
+.theme-flat .button:hover, .theme-flat .button-small:hover {
+  border-color: #2a3546;
+  color: #6ea8ff;
+  box-shadow: 0 1px 6px rgba(12, 59, 120, 0.12);
+}
+
+.button.primary,
+.button-small.primary {
+  box-shadow: 0 4px 12px rgba(12, 59, 120, 0.25);
+}
+.theme-normal .button.primary,
+.theme-normal .button-small.primary {
+  background: linear-gradient(135deg, #0c1d36, #16243d);
+  color: #ffffff;
+  border-color: transparent;
+}
+.theme-accessibility .button.primary,
+.theme-accessibility .button-small.primary {
+  background: linear-gradient(135deg, yellow, #0d1117);
+  color: #e6edf6;
+  border-color: transparent;
+}
+.theme-dark .button.primary,
+.theme-dark .button-small.primary {
+  background: linear-gradient(135deg, #121821, #16243d);
+  color: #e6edf6;
+  border-color: transparent;
+}
+.theme-simple .button.primary,
+.theme-simple .button-small.primary {
+  background: linear-gradient(135deg, #0c1d36, #16243d);
+  color: #ffffff;
+  border-color: transparent;
+}
+.theme-compact .button.primary,
+.theme-compact .button-small.primary {
+  background: linear-gradient(135deg, #0c1d36, #16243d);
+  color: #ffffff;
+  border-color: transparent;
+}
+.theme-flat .button.primary,
+.theme-flat .button-small.primary {
+  background: linear-gradient(135deg, #0c1d36, #16243d);
+  color: #ffffff;
+  border-color: transparent;
+}
+.button.primary:hover,
+.button-small.primary:hover {
+  box-shadow: 0 5px 16px rgba(12, 59, 120, 0.35);
+}
+.theme-normal .button.primary:hover,
+.theme-normal .button-small.primary:hover {
+  color: #ffffff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #121721, #16243d);
+}
+.theme-accessibility .button.primary:hover,
+.theme-accessibility .button-small.primary:hover {
+  color: #e6edf6;
+  border-color: transparent;
+  background: linear-gradient(135deg, yellow, #0d1117);
+}
+.theme-dark .button.primary:hover,
+.theme-dark .button-small.primary:hover {
+  color: #e6edf6;
+  border-color: transparent;
+  background: linear-gradient(135deg, #121821, #16243d);
+}
+.theme-simple .button.primary:hover,
+.theme-simple .button-small.primary:hover {
+  color: #ffffff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #121721, #16243d);
+}
+.theme-compact .button.primary:hover,
+.theme-compact .button-small.primary:hover {
+  color: #ffffff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #121721, #16243d);
+}
+.theme-flat .button.primary:hover,
+.theme-flat .button-small.primary:hover {
+  color: #ffffff;
+  border-color: transparent;
+  background: linear-gradient(135deg, #121721, #16243d);
+}
+
+.button-small {
+  font-size: 12px;
+  margin: 20px 100px;
+  padding: 10px;
+}
+
+.input {
+  display: block;
+  margin: 15px 10px 20px 10px;
+  padding: 9px 12px;
+  width: 260px;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.theme-normal .input {
+  color: #e6edf6;
+  border: #232b36 1.5px solid;
+  background: #151a21;
+}
+.theme-accessibility .input {
+  color: #ffffff;
+  border: #232b36 1.5px solid;
+  background: #0d1117;
+}
+.theme-dark .input {
+  color: #e6edf6;
+  border: rgba(148,163,184,0.18) 1.5px solid;
+  background: #121821;
+}
+.theme-simple .input {
+  color: #e6edf6;
+  border: #232b36 1.5px solid;
+  background: #151a21;
+}
+.theme-compact .input {
+  color: #e6edf6;
+  border: #232b36 1.5px solid;
+  background: #151a21;
+}
+.theme-flat .input {
+  color: #e6edf6;
+  border: #232b36 1.5px solid;
+  background: #151a21;
+}
+.theme-normal .input:focus {
+  border-color: #2a3546;
+  box-shadow: 0 0 0 3px #e8f1fb;
+}
+.theme-accessibility .input:focus {
+  border-color: yellow;
+  box-shadow: 0 0 0 3px black;
+}
+.theme-dark .input:focus {
+  border-color: #242d3d;
+  box-shadow: 0 0 0 3px #16294a;
+}
+.theme-simple .input:focus {
+  border-color: #2a3546;
+  box-shadow: 0 0 0 3px #e8f1fb;
+}
+.theme-compact .input:focus {
+  border-color: #2a3546;
+  box-shadow: 0 0 0 3px #e8f1fb;
+}
+.theme-flat .input:focus {
+  border-color: #2a3546;
+  box-shadow: 0 0 0 3px #e8f1fb;
+}
+
+.theme-normal a {
+  color: #6ea8ff;
+}
+.theme-accessibility a {
+  color: yellow;
+}
+.theme-dark a {
+  color: #8fc0ff;
+}
+.theme-simple a {
+  color: #6ea8ff;
+}
+.theme-compact a {
+  color: #6ea8ff;
+}
+.theme-flat a {
+  color: #6ea8ff;
+}
+
+[v-cloak] {
+  display: none;
+}
+
+* {
+  font-family: "MiSans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, arial, sans-serif;
+}
+
+p {
+  font-size: 16px;
+}
+
+#permissions {
+  width: 900px;
+  position: relative;
+  margin: 0 auto;
+}
+
+h2 {
+  margin-top: 3em;
+}
+
+button {
+  display: inline-grid;
+  padding: 10px 20px;
+  border: #232b36 1px solid;
+  background: #151a21;
+  border-radius: 12px;
+  position: relative;
+  text-align: center;
+  align-items: center;
+  font-size: 16px;
+  color: #9aa7b8;
+  cursor: pointer;
+  outline: none;
+  margin-left: 0px !important;
+}
+button:not(:disabled):hover {
+  color: #6ea8ff;
+}
+
+/*# sourceMappingURL=permissions.css.map */
+
+/* ---------------------------------------------------------------------------
+   MiSans — the single UI face for the whole extension.
+   Bundled as WOFF2 (3.94 MB) from the supplied MiSans.ttf (7.51 MB, 29k
+   glyphs, Medium). Declared 100..900 so one file serves every weight; the
+   browser synthesises bold where a heavier cut would be needed.
+   --------------------------------------------------------------------------- */
+@font-face {
+  font-family: "MiSans";
+  src: url("../fonts/MiSans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

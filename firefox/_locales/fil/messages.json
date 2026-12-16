@@ -1,0 +1,616 @@
+{
+  "extName": {
+    "message": "Keyora",
+    "description": "Extension Name."
+  },
+  "extShortName": {
+    "message": "Keyora",
+    "description": "Extension Short Name."
+  },
+  "extDesc": {
+    "message": "One-time codes and passkeys in a single vault.",
+    "description": "Extension Description."
+  },
+  "added": {
+    "message": " ay naidagdag na.",
+    "description": "Added Account."
+  },
+  "errorqr": {
+    "message": "Hindi nakilalang QR code.",
+    "description": "QR Error."
+  },
+  "errorsecret": {
+    "message": "Hindi wastong secret ng account",
+    "description": "Secret Error."
+  },
+  "add_code": {
+    "message": "Magdagdag ng account",
+    "description": "Add account."
+  },
+  "add_qr": {
+    "message": "I-scan ang QR Code",
+    "description": "Scan QR Code."
+  },
+  "add_secret": {
+    "message": "Manwal na Paglalagay",
+    "description": "Manual Entry."
+  },
+  "migration_fail": {
+    "message": "Nabigo ang pag-import. Kung inililipat mo ang data mula sa Google Authenticator, mangyaring i-export muli ang iyong data mula sa Google Authenticator at subukang muli.",
+    "description": "Import migration data failed."
+  },
+  "migration_partly_fail": {
+    "message": "May ilang data ng account na hindi matagumpay na na-import.",
+    "description": "Some migration data is broken."
+  },
+  "close": {
+    "message": "Isara",
+    "description": "Close."
+  },
+  "ok": {
+    "message": "Ok",
+    "description": "OK."
+  },
+  "yes": {
+    "message": "Oo",
+    "description": "Yes."
+  },
+  "no": {
+    "message": "Hindi",
+    "description": "No."
+  },
+  "account": {
+    "message": "Account",
+    "description": "Account."
+  },
+  "accountName": {
+    "message": "Username",
+    "description": "Account Name."
+  },
+  "issuer": {
+    "message": "Issuer",
+    "description": "Issuer."
+  },
+  "secret": {
+    "message": "Secret",
+    "description": "Secret."
+  },
+  "updateSuccess": {
+    "message": "Matagumpay.",
+    "description": "Update Success."
+  },
+  "updateFailure": {
+    "message": "Nabigo.",
+    "description": "Update Failure."
+  },
+  "about": {
+    "message": "Tungkol",
+    "description": "About."
+  },
+  "settings": {
+    "message": "Mga Setting",
+    "description": "Settings."
+  },
+  "security": {
+    "message": "Seguridad",
+    "description": "Security."
+  },
+  "current_phrase": {
+    "message": "Kasalukuyang Password",
+    "description": "Current Passphrase."
+  },
+  "new_phrase": {
+    "message": "Bagong Password",
+    "description": "New Passphrase."
+  },
+  "phrase": {
+    "message": "Password",
+    "description": "Passphrase."
+  },
+  "confirm_phrase": {
+    "message": "Kumpirmahin ang Password",
+    "description": "Confirm Passphrase."
+  },
+  "confirm_delete": {
+    "message": "Sigurado ka bang gusto mong tanggalin ang account na ito? Hindi na ito maibabalik.",
+    "description": "Remove entry confirmation"
+  },
+  "confirm_delete_all": {
+    "message": "Nauunawaan ko na permanenteng matatanggal ang lahat ng aking data.",
+    "description": "Message that user is required to acknowledge before clearing all data."
+  },
+  "delete_all": {
+    "message": "I-reset ang Authenticator"
+  },
+  "delete_all_warning": {
+    "message": "Tatanggalin nito ang lahat ng iyong data at ganap na ire-reset ang Authenticator. Hindi mo na mababawi ang anumang natanggal na data! Mas mabuting mag-save ka muna ng backup bago i-reset ang Authenticator."
+  },
+  "security_warning": {
+    "message": "Gagamitin ang password na ito upang i-encrypt ang iyong mga account. Walang makakatulong sa iyo kung makakalimutan mo ang password.",
+    "description": "Passphrase Warning."
+  },
+  "update": {
+    "message": "I-update",
+    "description": "Update."
+  },
+  "phrase_incorrect": {
+    "message": "Hindi ka makakapagdagdag ng bagong account hangga't hindi na-decrypt ang lahat ng account. Mangyaring ilagay ang tamang password bago magpatuloy.",
+    "description": "Passphrase Incorrect."
+  },
+  "phrase_incorrect_export": {
+    "message": "Hindi isasama sa backup na ito ang mga account na hindi na-decrypt.",
+    "description": "Skip Unable-decripted Data."
+  },
+  "phrase_not_match": {
+    "message": "Hindi magkatugma ang password.",
+    "description": "Passphrase Not Match."
+  },
+  "encrypted": {
+    "message": "Naka-encrypt",
+    "description": "Encrypted."
+  },
+  "copied": {
+    "message": "Nakopya",
+    "description": "Copied."
+  },
+  "feedback": {
+    "message": "Feedback",
+    "description": "Feedback."
+  },
+  "translate": {
+    "message": "Isalin",
+    "description": "Translate."
+  },
+  "source": {
+    "message": "Source Code",
+    "description": "Source Code."
+  },
+  "passphrase_info": {
+    "message": "Ilagay ang password upang i-decrypt ang data ng account.",
+    "description": "Passphrase Info"
+  },
+  "sync_clock": {
+    "message": "I-sync ang Orasan sa Google",
+    "description": "Sync Clock"
+  },
+  "remember_phrase": {
+    "message": "Tandaan ang Password",
+    "description": "Remember Passphrase"
+  },
+  "clock_too_far_off": {
+    "message": "Babala! Masyadong mali ang orasan ng iyong device, mangyaring ayusin ito bago magpatuloy.",
+    "description": "Local Time is Too Far Off"
+  },
+  "remind_backup": {
+    "message": "May backup ka ba para sa iyong mga account? Huwag hintaying mahuli ang lahat!",
+    "description": "Remind Backup"
+  },
+  "capture_failed": {
+    "message": "Nabigo ang pag-capture, mangyaring i-reload ang page at subukang muli.",
+    "description": "Capture Failed"
+  },
+  "capture_local_file_failed": {
+    "message": "Sinusubukan mo bang mag-scan ng QR code mula sa isang lokal na file? Gamitin sa halip ang Mag-import ng QR Image Backup.",
+    "description": "Import QR image backup instead of scan local image"
+  },
+  "based_on_time": {
+    "message": "Batay sa Oras",
+    "description": "Time Based"
+  },
+  "based_on_counter": {
+    "message": "Batay sa Counter",
+    "description": "Counter Based"
+  },
+  "resize_popup_page": {
+    "message": "Mga Kagustuhan",
+    "description": "Popup Page Settings"
+  },
+  "scale": {
+    "message": "Sukat",
+    "description": "Scale"
+  },
+  "export_info": {
+    "message": "Babala: hindi naka-encrypt ang lahat ng backup.",
+    "description": "Export menu info text"
+  },
+  "download_backup": {
+    "message": "I-download ang Backup File",
+    "description": "Download backup file."
+  },
+  "import_backup": {
+    "message": "Mag-import ng Backup",
+    "description": "Import backup."
+  },
+  "import_backup_file": {
+    "message": "Mag-import ng Backup File",
+    "description": "Import backup file."
+  },
+  "import_backup_qr": {
+    "message": "Mag-import ng QR Image Backup",
+    "description": "Import qr image backup."
+  },
+  "import_qr_images": {
+    "message": "Mag-import ng mga QR Image",
+    "description": "Import qr images. Shown as add account method."
+  },
+  "import_backup_code": {
+    "message": "Mag-import ng Text Backup",
+    "description": "Import backup code."
+  },
+  "import_otp_urls": {
+    "message": "Mag-import ng mga OTP URL",
+    "description": "Import OTP URLs. Shown as add account method."
+  },
+  "import_backup_qr_partly_failed": {
+    "message": "Matagumpay ang pag-import, ngunit may ilang QR code na hindi nakilala.",
+    "description": "Import successful, but some QR image cannot be recognized."
+  },
+  "import_backup_qr_in_batches": {
+    "message": "Maaari kang pumili ng maraming file upang mag-import ng backup nang pabatch.",
+    "description": "You can select multiple image files to import backup in batches."
+  },
+  "show_all_entries": {
+    "message": "Ipakita ang lahat ng entry",
+    "description": "Show all entries."
+  },
+  "dropbox_risk": {
+    "message": "Babala: hindi naka-encrypt ang mga backup. Gamitin sa sarili mong pananagutan.",
+    "description": "Backup risk warning."
+  },
+  "import_error_password": {
+    "message": "Kailangan mong ilagay ang tamang password upang mag-import ng mga backup.",
+    "description": "Error password warning when import backups."
+  },
+  "local_passphrase_warning": {
+    "message": "Naka-imbak nang lokal ang iyong password, mangyaring palitan ito agad sa menu ng Seguridad.",
+    "description": "localStorage password warning."
+  },
+  "remove": {
+    "message": "Alisin",
+    "description": "Remove password."
+  },
+  "download_enc_backup": {
+    "message": "I-download ang Backup na Protektado ng Password",
+    "description": "Download Encrypted Backup"
+  },
+  "search": {
+    "message": "Maghanap",
+    "description": "Search"
+  },
+  "popout": {
+    "message": "Popup mode",
+    "description": "Make window turn into persistent popup"
+  },
+  "lock": {
+    "message": "I-lock",
+    "description": "Lock accounts"
+  },
+  "edit": {
+    "message": "I-edit",
+    "description": "Edit"
+  },
+  "manual_dropbox": {
+    "message": "Manwal na Backup",
+    "description": "Manual backup"
+  },
+  "use_autofill": {
+    "message": "Gamitin ang Autofill",
+    "description": "Use Autofill"
+  },
+  "use_high_contrast": {
+    "message": "Gamitin ang High Contrast",
+    "description": "Use High Contrast"
+  },
+  "theme": {
+    "message": "Tema",
+    "description": "Theme"
+  },
+  "theme_light": {
+    "message": "Maliwanag",
+    "description": "Light theme"
+  },
+  "theme_dark": {
+    "message": "Madilim",
+    "description": "Dark theme"
+  },
+  "theme_simple": {
+    "message": "Simple",
+    "description": "Simple theme"
+  },
+  "theme_compact": {
+    "message": "Compact",
+    "description": "Compact theme"
+  },
+  "theme_high_contrast": {
+    "message": "High Contrast",
+    "description": "High Contrast theme"
+  },
+  "theme_flat": {
+    "message": "Flat",
+    "description": "Flat theme"
+  },
+  "storage_sync_info": {
+    "message": "Awtomatikong i-backup ang iyong data sa mga third-party na storage service.",
+    "description": "3rd party backup info"
+  },
+  "browser_sync": {
+    "message": "Browser Sync",
+    "description": "Storage location"
+  },
+  "sign_in": {
+    "message": "Mag-sign in",
+    "description": "Sign in to 3rd party storage services"
+  },
+  "sign_in_business": {
+    "message": "Mag-sign in (Business)",
+    "description": "Sign in to 3rd party storage services"
+  },
+  "onedrive_business_perms": {
+    "message": "Bakit mas maraming pahintulot ang kailangan ng mga business account?"
+  },
+  "log_out": {
+    "message": "Mag-log out",
+    "description": "Sign out of 3rd party storage services"
+  },
+  "token_revoked": {
+    "message": "May problema sa pagkonekta sa iyong $SERVICE$ na account, mangyaring mag-sign in muli.",
+    "description": "Error authenticating to backup service. $SERVICE$ will be replaced with a proper noun (E.g.: 'Google Drive' or 'Dropbox')",
+    "placeholders": {
+      "service": {
+        "content": "$1",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "otp_unsupported_warn": {
+    "message": "Mayroon kang isa o higit pang Steam o Blizzard na account. Hindi gagamit ng standardized na backup format ang mga hindi naka-encrypt na backup.",
+    "description": "Warning if using account that is not supported by standard backup format."
+  },
+  "otp_backup_inform": {
+    "message": "Maaari kang mag-import ng mga backup mula sa ilang ibang application.",
+    "description": "Info text on import page"
+  },
+  "otp_backup_learn": {
+    "message": "Matuto pa",
+    "description": "learn more link on import page. Placed after otp_backup_inform"
+  },
+  "loading": {
+    "message": "Naglo-load..."
+  },
+  "autolock": {
+    "message": "I-lock pagkatapos ng"
+  },
+  "minutes": {
+    "message": "minuto"
+  },
+  "advanced": {
+    "message": "Advanced"
+  },
+  "period": {
+    "message": "Tagal"
+  },
+  "type": {
+    "message": "Uri"
+  },
+  "invalid": {
+    "message": "Hindi wasto"
+  },
+  "digits": {
+    "message": "Mga Digit"
+  },
+  "algorithm": {
+    "message": "Algorithm"
+  },
+  "smart_filter": {
+    "message": "Smart Filter"
+  },
+  "backup": {
+    "message": "Backup"
+  },
+  "backup_file_info": {
+    "message": "I-backup ang iyong data sa isang file."
+  },
+  "password_policy_default_hint": {
+    "message": "Hindi natutugunan ng iyong password ang mga kinakailangan sa seguridad ng iyong organisasyon. Makipag-ugnayan sa iyong administrator para sa karagdagang impormasyon."
+  },
+  "advisor": {
+    "message": "Tagapayo"
+  },
+  "advisor_insight_password_not_set": {
+    "message": "Maglagay ng password upang protektahan ang iyong data."
+  },
+  "advisor_insight_auto_lock_not_set": {
+    "message": "I-enable ang auto-lock upang protektahan ang iyong data."
+  },
+  "advisor_insight_browser_sync_not_enabled": {
+    "message": "Naka-disable ang browser sync. Kapag ini-enable ito, maisi-sync ang mga account sa iba't ibang browser."
+  },
+  "advisor_insight_auto_fill_not_enabled": {
+    "message": "Maaaring i-enable ang autofill upang awtomatikong mailagay ang mga code sa mga website."
+  },
+  "advisor_insight_smart_filter_not_enabled": {
+    "message": "Kapag ini-enable ang smart filter, mas mabilis mong maa-access ang mga account."
+  },
+  "show_all_insights": {
+    "message": "Ipakita ang lahat ng insight."
+  },
+  "no_insight_available": {
+    "message": "Walang nakitang insight, mukhang maayos ang lahat!"
+  },
+  "danger": {
+    "message": "Panganib"
+  },
+  "warning": {
+    "message": "Babala"
+  },
+  "info": {
+    "message": "Impormasyon"
+  },
+  "dismiss": {
+    "message": "I-dismiss"
+  },
+  "learn_more": {
+    "message": "Matuto pa"
+  },
+  "enable_context_menu": {
+    "message": "Idagdag sa context menu"
+  },
+  "no_entires": {
+    "message": "Walang account na maipapakita. Idagdag na ang iyong unang account."
+  },
+  "permissions": {
+    "message": "Mga Pahintulot"
+  },
+  "permission_revoke": {
+    "message": "Bawiin"
+  },
+  "permission_show_required_permissions": {
+    "message": "Ipakita ang mga pahintulot na hindi mababawi"
+  },
+  "permission_required": {
+    "message": "Kinakailangan ang pahintulot na ito at hindi ito mababawi."
+  },
+  "permission_active_tab": {
+    "message": "Access sa kasalukuyang tab upang mag-scan ng mga QR code."
+  },
+  "permission_storage": {
+    "message": "Access sa storage ng browser upang mag-imbak ng data ng account."
+  },
+  "permission_identity": {
+    "message": "Nagpapahintulot na mag-sign in sa mga third-party na storage service."
+  },
+  "permission_alarms": {
+    "message": "Nagpapagana sa auto-lock."
+  },
+  "permission_scripting": {
+    "message": "Nag-i-inject ng mga script sa kasalukuyang tab upang mag-scan ng mga QR code at paganahin ang auto-fill."
+  },
+  "permission_clipboard_write": {
+    "message": "Nagbibigay ng write-only na access sa clipboard upang makopya ang mga code sa clipboard kapag na-click mo ang account."
+  },
+  "permission_context_menus": {
+    "message": "Idinaragdag ang Authenticator sa context menu."
+  },
+  "permission_sync_clock": {
+    "message": "Nagpapahintulot ng pag-sync ng orasan sa Google."
+  },
+  "permission_dropbox": {
+    "message": "Nagpapahintulot ng backup sa Dropbox."
+  },
+  "permission_dropbox_cannot_revoke": {
+    "message": "Kailangan mo munang i-disable ang backup sa Dropbox."
+  },
+  "permission_drive": {
+    "message": "Nagpapahintulot ng backup sa Google Drive."
+  },
+  "permission_drive_cannot_revoke": {
+    "message": "Kailangan mo munang i-disable ang backup sa Google Drive."
+  },
+  "permission_onedrive": {
+    "message": "Nagpapahintulot ng backup sa OneDrive."
+  },
+  "permission_onedrive_cannot_revoke": {
+    "message": "Kailangan mo munang i-disable ang backup sa OneDrive."
+  },
+  "permission_unknown_permission": {
+    "message": "Hindi kilalang pahintulot. Kung nakikita mo ang mensaheng ito, mangyaring magpadala ng bug report."
+  },
+  "phrase_wrong": {
+    "message": "Maling password"
+  },
+  "activate_auto_filter": {
+    "message": "Babala: Basta-basta lang itinutugma ng smart filter ang domain name sa isang account. Palaging tiyakin na nasa tamang website ka bago maglagay ng code!"
+  },
+  "version_label": {
+    "message": "Bersyon",
+    "description": "Label shown before the version number in the settings menu footer."
+  },
+  "backup_encrypt_title": {
+    "message": "Password-protected backup",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_info": {
+    "message": "Optional: encrypt the backup file with a password. You will need the same password to restore it.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_password": {
+    "message": "Password",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_confirm": {
+    "message": "Confirm password",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_encrypt": {
+    "message": "Encrypt and download",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_encrypting": {
+    "message": "Encrypting…",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_decrypting": {
+    "message": "Decrypting…",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_saved": {
+    "message": "Encrypted backup saved",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_too_short": {
+    "message": "Password must be at least 6 characters.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_mismatch": {
+    "message": "Passwords do not match.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_unlock_title": {
+    "message": "Encrypted backup",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_unlock_info": {
+    "message": "Enter the password that was used to encrypt this backup file.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_unlock": {
+    "message": "Unlock",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_need_password": {
+    "message": "Enter the backup password.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_wrong": {
+    "message": "Wrong password or corrupted backup file.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_cancel": {
+    "message": "Cancel",
+    "description": "Password-protected full backup."
+  },
+  "backup_restore_reading": {
+    "message": "Reading backup…",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_invalid": {
+    "message": "This file is not a valid backup.",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_failed": {
+    "message": "Restore failed.",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_done": {
+    "message": "Backup restored",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_codes": {
+    "message": "codes",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_passkeys": {
+    "message": "passkeys",
+    "description": "In-window backup restore and new branding."
+  }
+}

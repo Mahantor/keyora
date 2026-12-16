@@ -1,0 +1,616 @@
+{
+  "extName": {
+    "message": "Keyora",
+    "description": "Extension Name."
+  },
+  "extShortName": {
+    "message": "Keyora",
+    "description": "Extension Short Name."
+  },
+  "extDesc": {
+    "message": "One-time codes and passkeys in a single vault.",
+    "description": "Extension Description."
+  },
+  "added": {
+    "message": " ചേർത്തു.",
+    "description": "Added Account."
+  },
+  "errorqr": {
+    "message": "QR കോഡ് തിരിച്ചറിയാൻ കഴിഞ്ഞില്ല.",
+    "description": "QR Error."
+  },
+  "errorsecret": {
+    "message": "അക്കൗണ്ട് സീക്രട്ട് അസാധുവാണ്",
+    "description": "Secret Error."
+  },
+  "add_code": {
+    "message": "അക്കൗണ്ട് ചേർക്കുക",
+    "description": "Add account."
+  },
+  "add_qr": {
+    "message": "QR കോഡ് സ്കാൻ ചെയ്യുക",
+    "description": "Scan QR Code."
+  },
+  "add_secret": {
+    "message": "മാനുവൽ എൻട്രി",
+    "description": "Manual Entry."
+  },
+  "migration_fail": {
+    "message": "ഇംപോർട്ട് പരാജയപ്പെട്ടു. Google Authenticator-ൽ നിന്ന് ഡാറ്റ മാറ്റുകയാണെങ്കിൽ, ദയവായി Google Authenticator-ൽ നിന്ന് ഡാറ്റ വീണ്ടും എക്സ്പോർട്ട് ചെയ്ത് ഒന്നുകൂടി ശ്രമിക്കുക.",
+    "description": "Import migration data failed."
+  },
+  "migration_partly_fail": {
+    "message": "ചില അക്കൗണ്ട് ഡാറ്റ വിജയകരമായി ഇംപോർട്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല.",
+    "description": "Some migration data is broken."
+  },
+  "close": {
+    "message": "അടയ്ക്കുക",
+    "description": "Close."
+  },
+  "ok": {
+    "message": "ശരി",
+    "description": "OK."
+  },
+  "yes": {
+    "message": "അതെ",
+    "description": "Yes."
+  },
+  "no": {
+    "message": "അല്ല",
+    "description": "No."
+  },
+  "account": {
+    "message": "അക്കൗണ്ട്",
+    "description": "Account."
+  },
+  "accountName": {
+    "message": "ഉപയോക്തൃനാമം",
+    "description": "Account Name."
+  },
+  "issuer": {
+    "message": "ഇഷ്യൂവർ",
+    "description": "Issuer."
+  },
+  "secret": {
+    "message": "സീക്രട്ട്",
+    "description": "Secret."
+  },
+  "updateSuccess": {
+    "message": "വിജയകരം.",
+    "description": "Update Success."
+  },
+  "updateFailure": {
+    "message": "പരാജയപ്പെട്ടു.",
+    "description": "Update Failure."
+  },
+  "about": {
+    "message": "ഇതിനെക്കുറിച്ച്",
+    "description": "About."
+  },
+  "settings": {
+    "message": "ക്രമീകരണങ്ങൾ",
+    "description": "Settings."
+  },
+  "security": {
+    "message": "സുരക്ഷ",
+    "description": "Security."
+  },
+  "current_phrase": {
+    "message": "നിലവിലെ പാസ്‌വേഡ്",
+    "description": "Current Passphrase."
+  },
+  "new_phrase": {
+    "message": "പുതിയ പാസ്‌വേഡ്",
+    "description": "New Passphrase."
+  },
+  "phrase": {
+    "message": "പാസ്‌വേഡ്",
+    "description": "Passphrase."
+  },
+  "confirm_phrase": {
+    "message": "പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക",
+    "description": "Confirm Passphrase."
+  },
+  "confirm_delete": {
+    "message": "ഈ അക്കൗണ്ട് ഇല്ലാതാക്കണമെന്ന് ഉറപ്പാണോ? ഈ പ്രവർത്തനം പഴയപടിയാക്കാൻ കഴിയില്ല.",
+    "description": "Remove entry confirmation"
+  },
+  "confirm_delete_all": {
+    "message": "എന്റെ എല്ലാ ഡാറ്റയും വീണ്ടെടുക്കാനാകാത്ത വിധം ഇല്ലാതാക്കുമെന്ന് ഞാൻ മനസ്സിലാക്കുന്നു.",
+    "description": "Message that user is required to acknowledge before clearing all data."
+  },
+  "delete_all": {
+    "message": "Authenticator റീസെറ്റ് ചെയ്യുക"
+  },
+  "delete_all_warning": {
+    "message": "ഇത് നിങ്ങളുടെ എല്ലാ ഡാറ്റയും ഇല്ലാതാക്കി Authenticator പൂർണ്ണമായും റീസെറ്റ് ചെയ്യും. ഇല്ലാതാക്കിയ ഡാറ്റയൊന്നും വീണ്ടെടുക്കാൻ കഴിയില്ല! റീസെറ്റ് ചെയ്യുന്നതിന് മുമ്പ് ഒരു ബാക്കപ്പ് സൂക്ഷിക്കുന്നത് പരിഗണിക്കുക."
+  },
+  "security_warning": {
+    "message": "നിങ്ങളുടെ അക്കൗണ്ടുകൾ എൻക്രിപ്റ്റ് ചെയ്യാൻ ഈ പാസ്‌വേഡ് ഉപയോഗിക്കും. പാസ്‌വേഡ് മറന്നുപോയാൽ ആർക്കും നിങ്ങളെ സഹായിക്കാൻ കഴിയില്ല.",
+    "description": "Passphrase Warning."
+  },
+  "update": {
+    "message": "അപ്ഡേറ്റ് ചെയ്യുക",
+    "description": "Update."
+  },
+  "phrase_incorrect": {
+    "message": "എല്ലാ അക്കൗണ്ടുകളും ഡീക്രിപ്റ്റ് ചെയ്യുന്നതുവരെ പുതിയ അക്കൗണ്ട് ചേർക്കാൻ കഴിയില്ല. തുടരുന്നതിന് മുമ്പ് ശരിയായ പാസ്‌വേഡ് നൽകുക.",
+    "description": "Passphrase Incorrect."
+  },
+  "phrase_incorrect_export": {
+    "message": "ഡീക്രിപ്റ്റ് ചെയ്യാൻ കഴിയാത്ത അക്കൗണ്ടുകൾ ഈ ബാക്കപ്പിൽ ഉൾപ്പെടുത്തില്ല.",
+    "description": "Skip Unable-decripted Data."
+  },
+  "phrase_not_match": {
+    "message": "പാസ്‌വേഡ് പൊരുത്തപ്പെടുന്നില്ല.",
+    "description": "Passphrase Not Match."
+  },
+  "encrypted": {
+    "message": "എൻക്രിപ്റ്റ് ചെയ്തത്",
+    "description": "Encrypted."
+  },
+  "copied": {
+    "message": "പകർത്തി",
+    "description": "Copied."
+  },
+  "feedback": {
+    "message": "പ്രതികരണം",
+    "description": "Feedback."
+  },
+  "translate": {
+    "message": "വിവർത്തനം ചെയ്യുക",
+    "description": "Translate."
+  },
+  "source": {
+    "message": "സോഴ്‌സ് കോഡ്",
+    "description": "Source Code."
+  },
+  "passphrase_info": {
+    "message": "അക്കൗണ്ട് ഡാറ്റ ഡീക്രിപ്റ്റ് ചെയ്യാൻ പാസ്‌വേഡ് നൽകുക.",
+    "description": "Passphrase Info"
+  },
+  "sync_clock": {
+    "message": "Google-മായി ക്ലോക്ക് സമന്വയിപ്പിക്കുക",
+    "description": "Sync Clock"
+  },
+  "remember_phrase": {
+    "message": "പാസ്‌വേഡ് ഓർത്തുവയ്ക്കുക",
+    "description": "Remember Passphrase"
+  },
+  "clock_too_far_off": {
+    "message": "ശ്രദ്ധിക്കുക! നിങ്ങളുടെ ഉപകരണത്തിലെ സമയത്തിന് വളരെയധികം വ്യത്യാസമുണ്ട്, തുടരുന്നതിന് മുമ്പ് അത് ശരിയാക്കുക.",
+    "description": "Local Time is Too Far Off"
+  },
+  "remind_backup": {
+    "message": "നിങ്ങളുടെ അക്കൗണ്ടുകൾക്ക് ബാക്കപ്പ് ഉണ്ടോ? വൈകിപ്പോകുന്നതുവരെ കാത്തിരിക്കരുത്!",
+    "description": "Remind Backup"
+  },
+  "capture_failed": {
+    "message": "ക്യാപ്ചർ പരാജയപ്പെട്ടു, ദയവായി പേജ് വീണ്ടും ലോഡ് ചെയ്ത് ഒന്നുകൂടി ശ്രമിക്കുക.",
+    "description": "Capture Failed"
+  },
+  "capture_local_file_failed": {
+    "message": "ഒരു ലോക്കൽ ഫയലിൽ നിന്ന് QR കോഡ് സ്കാൻ ചെയ്യാൻ ശ്രമിക്കുകയാണോ? പകരം \"QR ഇമേജ് ബാക്കപ്പ് ഇംപോർട്ട് ചെയ്യുക\" ഉപയോഗിക്കുക.",
+    "description": "Import QR image backup instead of scan local image"
+  },
+  "based_on_time": {
+    "message": "സമയാധിഷ്ഠിതം",
+    "description": "Time Based"
+  },
+  "based_on_counter": {
+    "message": "കൗണ്ടർ അധിഷ്ഠിതം",
+    "description": "Counter Based"
+  },
+  "resize_popup_page": {
+    "message": "മുൻഗണനകൾ",
+    "description": "Popup Page Settings"
+  },
+  "scale": {
+    "message": "വലുപ്പം",
+    "description": "Scale"
+  },
+  "export_info": {
+    "message": "മുന്നറിയിപ്പ്: എല്ലാ ബാക്കപ്പുകളും എൻക്രിപ്റ്റ് ചെയ്യാത്തവയാണ്.",
+    "description": "Export menu info text"
+  },
+  "download_backup": {
+    "message": "ബാക്കപ്പ് ഫയൽ ഡൗൺലോഡ് ചെയ്യുക",
+    "description": "Download backup file."
+  },
+  "import_backup": {
+    "message": "ബാക്കപ്പ് ഇംപോർട്ട് ചെയ്യുക",
+    "description": "Import backup."
+  },
+  "import_backup_file": {
+    "message": "ബാക്കപ്പ് ഫയൽ ഇംപോർട്ട് ചെയ്യുക",
+    "description": "Import backup file."
+  },
+  "import_backup_qr": {
+    "message": "QR ഇമേജ് ബാക്കപ്പ് ഇംപോർട്ട് ചെയ്യുക",
+    "description": "Import qr image backup."
+  },
+  "import_qr_images": {
+    "message": "QR ഇമേജുകൾ ഇംപോർട്ട് ചെയ്യുക",
+    "description": "Import qr images. Shown as add account method."
+  },
+  "import_backup_code": {
+    "message": "ടെക്സ്റ്റ് ബാക്കപ്പ് ഇംപോർട്ട് ചെയ്യുക",
+    "description": "Import backup code."
+  },
+  "import_otp_urls": {
+    "message": "OTP URL-കൾ ഇംപോർട്ട് ചെയ്യുക",
+    "description": "Import OTP URLs. Shown as add account method."
+  },
+  "import_backup_qr_partly_failed": {
+    "message": "ഇംപോർട്ട് വിജയകരം, എന്നാൽ ചില QR കോഡുകൾ തിരിച്ചറിയാൻ കഴിഞ്ഞില്ല.",
+    "description": "Import successful, but some QR image cannot be recognized."
+  },
+  "import_backup_qr_in_batches": {
+    "message": "ബാക്കപ്പ് ബാച്ചുകളായി ഇംപോർട്ട് ചെയ്യാൻ ഒന്നിലധികം ഫയലുകൾ തിരഞ്ഞെടുക്കാം.",
+    "description": "You can select multiple image files to import backup in batches."
+  },
+  "show_all_entries": {
+    "message": "എല്ലാ എൻട്രികളും കാണിക്കുക",
+    "description": "Show all entries."
+  },
+  "dropbox_risk": {
+    "message": "മുന്നറിയിപ്പ്: ബാക്കപ്പുകൾ എൻക്രിപ്റ്റ് ചെയ്യാത്തവയാണ്. സ്വന്തം ഉത്തരവാദിത്തത്തിൽ ഉപയോഗിക്കുക.",
+    "description": "Backup risk warning."
+  },
+  "import_error_password": {
+    "message": "ബാക്കപ്പുകൾ ഇംപോർട്ട് ചെയ്യാൻ ശരിയായ പാസ്‌വേഡ് നൽകേണ്ടതുണ്ട്.",
+    "description": "Error password warning when import backups."
+  },
+  "local_passphrase_warning": {
+    "message": "നിങ്ങളുടെ പാസ്‌വേഡ് ഈ ഉപകരണത്തിൽ തന്നെ സൂക്ഷിച്ചിരിക്കുന്നു, ദയവായി സുരക്ഷാ മെനുവിൽ ഉടൻ അത് മാറ്റുക.",
+    "description": "localStorage password warning."
+  },
+  "remove": {
+    "message": "നീക്കം ചെയ്യുക",
+    "description": "Remove password."
+  },
+  "download_enc_backup": {
+    "message": "പാസ്‌വേഡ് പരിരക്ഷിത ബാക്കപ്പ് ഡൗൺലോഡ് ചെയ്യുക",
+    "description": "Download Encrypted Backup"
+  },
+  "search": {
+    "message": "തിരയുക",
+    "description": "Search"
+  },
+  "popout": {
+    "message": "പോപ്പ്അപ്പ് മോഡ്",
+    "description": "Make window turn into persistent popup"
+  },
+  "lock": {
+    "message": "ലോക്ക് ചെയ്യുക",
+    "description": "Lock accounts"
+  },
+  "edit": {
+    "message": "എഡിറ്റ് ചെയ്യുക",
+    "description": "Edit"
+  },
+  "manual_dropbox": {
+    "message": "മാനുവൽ ബാക്കപ്പ്",
+    "description": "Manual backup"
+  },
+  "use_autofill": {
+    "message": "ഓട്ടോഫിൽ ഉപയോഗിക്കുക",
+    "description": "Use Autofill"
+  },
+  "use_high_contrast": {
+    "message": "ഹൈ കോൺട്രാസ്റ്റ് ഉപയോഗിക്കുക",
+    "description": "Use High Contrast"
+  },
+  "theme": {
+    "message": "തീം",
+    "description": "Theme"
+  },
+  "theme_light": {
+    "message": "ലൈറ്റ്",
+    "description": "Light theme"
+  },
+  "theme_dark": {
+    "message": "ഡാർക്ക്",
+    "description": "Dark theme"
+  },
+  "theme_simple": {
+    "message": "ലളിതം",
+    "description": "Simple theme"
+  },
+  "theme_compact": {
+    "message": "കോംപാക്ട്",
+    "description": "Compact theme"
+  },
+  "theme_high_contrast": {
+    "message": "ഹൈ കോൺട്രാസ്റ്റ്",
+    "description": "High Contrast theme"
+  },
+  "theme_flat": {
+    "message": "ഫ്ലാറ്റ്",
+    "description": "Flat theme"
+  },
+  "storage_sync_info": {
+    "message": "നിങ്ങളുടെ ഡാറ്റ മൂന്നാം കക്ഷി സ്റ്റോറേജ് സേവനങ്ങളിലേക്ക് സ്വയമേവ ബാക്കപ്പ് ചെയ്യുക.",
+    "description": "3rd party backup info"
+  },
+  "browser_sync": {
+    "message": "ബ്രൗസർ സമന്വയം",
+    "description": "Storage location"
+  },
+  "sign_in": {
+    "message": "സൈൻ ഇൻ ചെയ്യുക",
+    "description": "Sign in to 3rd party storage services"
+  },
+  "sign_in_business": {
+    "message": "സൈൻ ഇൻ ചെയ്യുക (ബിസിനസ്)",
+    "description": "Sign in to 3rd party storage services"
+  },
+  "onedrive_business_perms": {
+    "message": "ബിസിനസ് അക്കൗണ്ടുകൾക്ക് കൂടുതൽ അനുമതികൾ ആവശ്യമായി വരുന്നത് എന്തുകൊണ്ട്?"
+  },
+  "log_out": {
+    "message": "ലോഗ് ഔട്ട് ചെയ്യുക",
+    "description": "Sign out of 3rd party storage services"
+  },
+  "token_revoked": {
+    "message": "നിങ്ങളുടെ $SERVICE$ അക്കൗണ്ടുമായി കണക്റ്റ് ചെയ്യുന്നതിൽ ഒരു പ്രശ്നമുണ്ടായി, ദയവായി വീണ്ടും സൈൻ ഇൻ ചെയ്യുക.",
+    "description": "Error authenticating to backup service. $SERVICE$ will be replaced with a proper noun (E.g.: 'Google Drive' or 'Dropbox')",
+    "placeholders": {
+      "service": {
+        "content": "$1",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "otp_unsupported_warn": {
+    "message": "നിങ്ങൾക്ക് ഒന്നോ അതിലധികമോ Steam അല്ലെങ്കിൽ Blizzard അക്കൗണ്ടുകൾ ഉണ്ട്. എൻക്രിപ്റ്റ് ചെയ്യാത്ത ബാക്കപ്പുകൾ സ്റ്റാൻഡേർഡ് ബാക്കപ്പ് ഫോർമാറ്റ് ഉപയോഗിക്കില്ല.",
+    "description": "Warning if using account that is not supported by standard backup format."
+  },
+  "otp_backup_inform": {
+    "message": "മറ്റ് ചില ആപ്ലിക്കേഷനുകളിൽ നിന്നുള്ള ബാക്കപ്പുകൾ നിങ്ങൾക്ക് ഇംപോർട്ട് ചെയ്യാം.",
+    "description": "Info text on import page"
+  },
+  "otp_backup_learn": {
+    "message": "കൂടുതലറിയുക",
+    "description": "learn more link on import page. Placed after otp_backup_inform"
+  },
+  "loading": {
+    "message": "ലോഡ് ചെയ്യുന്നു..."
+  },
+  "autolock": {
+    "message": "ഇതിനുശേഷം ലോക്ക് ചെയ്യുക"
+  },
+  "minutes": {
+    "message": "മിനിറ്റ്"
+  },
+  "advanced": {
+    "message": "വിപുലമായത്"
+  },
+  "period": {
+    "message": "കാലയളവ്"
+  },
+  "type": {
+    "message": "തരം"
+  },
+  "invalid": {
+    "message": "അസാധു"
+  },
+  "digits": {
+    "message": "അക്കങ്ങൾ"
+  },
+  "algorithm": {
+    "message": "അൽഗോരിതം"
+  },
+  "smart_filter": {
+    "message": "സ്മാർട്ട് ഫിൽട്ടർ"
+  },
+  "backup": {
+    "message": "ബാക്കപ്പ്"
+  },
+  "backup_file_info": {
+    "message": "നിങ്ങളുടെ ഡാറ്റ ഒരു ഫയലിലേക്ക് ബാക്കപ്പ് ചെയ്യുക."
+  },
+  "password_policy_default_hint": {
+    "message": "നിങ്ങളുടെ പാസ്‌വേഡ് നിങ്ങളുടെ സ്ഥാപനത്തിന്റെ സുരക്ഷാ ആവശ്യകതകൾ പാലിക്കുന്നില്ല. കൂടുതൽ വിവരങ്ങൾക്ക് അഡ്മിനിസ്ട്രേറ്ററെ ബന്ധപ്പെടുക."
+  },
+  "advisor": {
+    "message": "ഉപദേശകൻ"
+  },
+  "advisor_insight_password_not_set": {
+    "message": "നിങ്ങളുടെ ഡാറ്റ പരിരക്ഷിക്കാൻ ഒരു പാസ്‌വേഡ് സജ്ജീകരിക്കുക."
+  },
+  "advisor_insight_auto_lock_not_set": {
+    "message": "നിങ്ങളുടെ ഡാറ്റ പരിരക്ഷിക്കാൻ ഓട്ടോ-ലോക്ക് പ്രവർത്തനക്ഷമമാക്കുക."
+  },
+  "advisor_insight_browser_sync_not_enabled": {
+    "message": "ബ്രൗസർ സമന്വയം പ്രവർത്തനരഹിതമാണ്. ഇത് പ്രവർത്തനക്ഷമമാക്കിയാൽ അക്കൗണ്ടുകൾ ബ്രൗസറുകൾക്കിടയിൽ സമന്വയിപ്പിക്കാനാകും."
+  },
+  "advisor_insight_auto_fill_not_enabled": {
+    "message": "വെബ്‌സൈറ്റുകളിൽ കോഡുകൾ സ്വയമേവ പൂരിപ്പിക്കാൻ ഓട്ടോഫിൽ പ്രവർത്തനക്ഷമമാക്കാവുന്നതാണ്."
+  },
+  "advisor_insight_smart_filter_not_enabled": {
+    "message": "സ്മാർട്ട് ഫിൽട്ടർ പ്രവർത്തനക്ഷമമാക്കിയാൽ അക്കൗണ്ടുകളിലേക്ക് വേഗത്തിൽ എത്താനാകും."
+  },
+  "show_all_insights": {
+    "message": "എല്ലാ ഉൾക്കാഴ്ചകളും കാണിക്കുക."
+  },
+  "no_insight_available": {
+    "message": "ഉൾക്കാഴ്ചകളൊന്നും കണ്ടെത്തിയില്ല, എല്ലാം ഭംഗിയായി നടക്കുന്നു!"
+  },
+  "danger": {
+    "message": "അപകടം"
+  },
+  "warning": {
+    "message": "മുന്നറിയിപ്പ്"
+  },
+  "info": {
+    "message": "വിവരം"
+  },
+  "dismiss": {
+    "message": "ഒഴിവാക്കുക"
+  },
+  "learn_more": {
+    "message": "കൂടുതലറിയുക"
+  },
+  "enable_context_menu": {
+    "message": "കോൺടെക്സ്റ്റ് മെനുവിൽ ചേർക്കുക"
+  },
+  "no_entires": {
+    "message": "കാണിക്കാൻ അക്കൗണ്ടുകളൊന്നുമില്ല. നിങ്ങളുടെ ആദ്യ അക്കൗണ്ട് ഇപ്പോൾ ചേർക്കുക."
+  },
+  "permissions": {
+    "message": "അനുമതികൾ"
+  },
+  "permission_revoke": {
+    "message": "പിൻവലിക്കുക"
+  },
+  "permission_show_required_permissions": {
+    "message": "പിൻവലിക്കാനാകാത്ത അനുമതികൾ കാണിക്കുക"
+  },
+  "permission_required": {
+    "message": "ഇത് നിർബന്ധമായ അനുമതിയാണ്, ഇത് പിൻവലിക്കാൻ കഴിയില്ല."
+  },
+  "permission_active_tab": {
+    "message": "QR കോഡുകൾ സ്കാൻ ചെയ്യാൻ നിലവിലെ ടാബിലേക്കുള്ള ആക്‌സസ്."
+  },
+  "permission_storage": {
+    "message": "അക്കൗണ്ട് ഡാറ്റ സൂക്ഷിക്കാൻ ബ്രൗസർ സ്റ്റോറേജിലേക്കുള്ള ആക്‌സസ്."
+  },
+  "permission_identity": {
+    "message": "മൂന്നാം കക്ഷി സ്റ്റോറേജ് സേവനങ്ങളിലേക്ക് സൈൻ ഇൻ ചെയ്യാൻ അനുവദിക്കുന്നു."
+  },
+  "permission_alarms": {
+    "message": "ഓട്ടോ-ലോക്ക് പ്രവർത്തിക്കാൻ അനുവദിക്കുന്നു."
+  },
+  "permission_scripting": {
+    "message": "QR കോഡുകൾ സ്കാൻ ചെയ്യാനും ഓട്ടോ-ഫിൽ പ്രവർത്തിക്കാനും നിലവിലെ ടാബിലേക്ക് സ്ക്രിപ്റ്റുകൾ ചേർക്കുന്നു."
+  },
+  "permission_clipboard_write": {
+    "message": "അക്കൗണ്ടിൽ ക്ലിക്ക് ചെയ്യുമ്പോൾ കോഡുകൾ ക്ലിപ്പ്ബോർഡിലേക്ക് പകർത്താൻ, ക്ലിപ്പ്ബോർഡിലേക്ക് എഴുതാൻ മാത്രമുള്ള ആക്‌സസ് നൽകുന്നു."
+  },
+  "permission_context_menus": {
+    "message": "കോൺടെക്സ്റ്റ് മെനുവിൽ Authenticator ചേർക്കുന്നു."
+  },
+  "permission_sync_clock": {
+    "message": "Google-മായി ക്ലോക്ക് സമന്വയിപ്പിക്കാൻ അനുവദിക്കുന്നു."
+  },
+  "permission_dropbox": {
+    "message": "Dropbox-ലേക്ക് ബാക്കപ്പ് ചെയ്യാൻ അനുവദിക്കുന്നു."
+  },
+  "permission_dropbox_cannot_revoke": {
+    "message": "ആദ്യം Dropbox ബാക്കപ്പ് പ്രവർത്തനരഹിതമാക്കേണ്ടതുണ്ട്."
+  },
+  "permission_drive": {
+    "message": "Google Drive-ലേക്ക് ബാക്കപ്പ് ചെയ്യാൻ അനുവദിക്കുന്നു."
+  },
+  "permission_drive_cannot_revoke": {
+    "message": "ആദ്യം Google Drive ബാക്കപ്പ് പ്രവർത്തനരഹിതമാക്കേണ്ടതുണ്ട്."
+  },
+  "permission_onedrive": {
+    "message": "OneDrive-ലേക്ക് ബാക്കപ്പ് ചെയ്യാൻ അനുവദിക്കുന്നു."
+  },
+  "permission_onedrive_cannot_revoke": {
+    "message": "ആദ്യം OneDrive ബാക്കപ്പ് പ്രവർത്തനരഹിതമാക്കേണ്ടതുണ്ട്."
+  },
+  "permission_unknown_permission": {
+    "message": "അജ്ഞാതമായ അനുമതി. ഈ സന്ദേശം കാണുകയാണെങ്കിൽ, ദയവായി ഒരു ബഗ് റിപ്പോർട്ട് അയയ്ക്കുക."
+  },
+  "phrase_wrong": {
+    "message": "പാസ്‌വേഡ് തെറ്റാണ്"
+  },
+  "activate_auto_filter": {
+    "message": "മുന്നറിയിപ്പ്: സ്മാർട്ട് ഫിൽട്ടർ ഡൊമെയ്ൻ നാമത്തെ ഒരു അക്കൗണ്ടുമായി ഏകദേശമായി മാത്രമേ പൊരുത്തപ്പെടുത്തുന്നുള്ളൂ. കോഡ് നൽകുന്നതിന് മുമ്പ് നിങ്ങൾ ശരിയായ വെബ്‌സൈറ്റിലാണെന്ന് എപ്പോഴും ഉറപ്പാക്കുക!"
+  },
+  "version_label": {
+    "message": "പതിപ്പ്",
+    "description": "Label shown before the version number in the settings menu footer."
+  },
+  "backup_encrypt_title": {
+    "message": "Password-protected backup",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_info": {
+    "message": "Optional: encrypt the backup file with a password. You will need the same password to restore it.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_password": {
+    "message": "Password",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_confirm": {
+    "message": "Confirm password",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_encrypt": {
+    "message": "Encrypt and download",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_encrypting": {
+    "message": "Encrypting…",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_decrypting": {
+    "message": "Decrypting…",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_saved": {
+    "message": "Encrypted backup saved",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_too_short": {
+    "message": "Password must be at least 6 characters.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_mismatch": {
+    "message": "Passwords do not match.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_unlock_title": {
+    "message": "Encrypted backup",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_unlock_info": {
+    "message": "Enter the password that was used to encrypt this backup file.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_unlock": {
+    "message": "Unlock",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_need_password": {
+    "message": "Enter the backup password.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_wrong": {
+    "message": "Wrong password or corrupted backup file.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_cancel": {
+    "message": "Cancel",
+    "description": "Password-protected full backup."
+  },
+  "backup_restore_reading": {
+    "message": "Reading backup…",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_invalid": {
+    "message": "This file is not a valid backup.",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_failed": {
+    "message": "Restore failed.",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_done": {
+    "message": "Backup restored",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_codes": {
+    "message": "codes",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_passkeys": {
+    "message": "passkeys",
+    "description": "In-window backup restore and new branding."
+  }
+}

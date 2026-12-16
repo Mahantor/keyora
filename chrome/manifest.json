@@ -1,0 +1,125 @@
+{
+  "manifest_version": 3,
+  "name": "Keyora — Codes & Passkeys",
+  "short_name": "Keyora",
+  "version": "8.3.6",
+  "default_locale": "en",
+  "description": "One-time codes and passkeys in a single vault.",
+  "icons": {
+    "16": "images/icon16.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "19": "images/icon19.png",
+      "38": "images/icon38.png"
+    },
+    "default_title": "Keyora",
+    "default_popup": "view/popup.html"
+  },
+  "commands": {
+    "_execute_action": {},
+    "scan-qr": {
+      "description": "Scan a QR code"
+    },
+    "autofill": {
+      "description": "Autofill the matched code"
+    }
+  },
+  "options_ui": {
+    "page": "view/options.html",
+    "open_in_tab": false
+  },
+  "storage": {
+    "managed_schema": "schema.json"
+  },
+  "oauth2": {
+    "client_id": "292457304165-u8ve4j79gag5o231n5u2pdtdrbfdo1hh.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/drive.file"
+    ]
+  },
+  "background": {
+    "service_worker": "sw.js"
+  },
+  "sandbox": {
+    "pages": [
+      "view/argon.html"
+    ]
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "identity",
+    "alarms",
+    "scripting"
+  ],
+  "optional_permissions": [
+    "clipboardWrite",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*",
+    "https://www.google.com/",
+    "https://accounts.google.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": [
+        "dist/google-totp-common.js",
+        "dist/google-totp-content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "exclude_matches": [
+        "https://pass.proton.me/*"
+      ],
+      "js": [
+        "webauthn.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": [
+        "dist/passkey-content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "webauthn.js",
+        "view/passkey.html",
+        "fonts/MiSans.woff2"
+      ],
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; img-src 'self' data: https://www.google.com/; style-src 'self' 'unsafe-inline'; connect-src https://www.google.com/ https://*.dropboxapi.com https://www.googleapis.com/ https://accounts.google.com/o/oauth2/revoke https://login.microsoftonline.com/common/oauth2/v2.0/token https://graph.microsoft.com/; default-src 'none'",
+    "sandbox": "sandbox allow-scripts; script-src 'self' 'unsafe-eval';"
+  }
+}

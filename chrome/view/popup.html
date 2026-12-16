@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keyora</title>
+    <link rel="manifest" href="/manifest-pwa.json">
+    <!-- Start the webfont before the first layout asks for it, so the gate
+         below waits on a request that is already in flight. -->
+    <link rel="preload" href="../fonts/MiSans.woff2" as="font" type="font/woff2" crossorigin>
+    <!-- Direction/language and the glass UI opt-in, before first paint. -->
+    <script src="../dist/ui-shell.js"></script>
+    <!-- First-paint gate: must run before anything renders. -->
+    <script src="../dist/boot-gate.js"></script>
+    <link href="../css/popup.css"
+        type="text/css"
+        rel="stylesheet"
+        charset="utf-8">
+    <link href="../css/passkey-ui.css"
+        type="text/css"
+        rel="stylesheet"
+        charset="utf-8">
+    <link href="../css/glass.css"
+        type="text/css"
+        rel="stylesheet"
+        charset="utf-8">
+    <link href="../css/cards.css"
+        type="text/css"
+        rel="stylesheet"
+        charset="utf-8">
+    <link href="../css/full-backup.css"
+        type="text/css"
+        rel="stylesheet"
+        charset="utf-8">
+</head>
+
+<body>
+    <div id="authenticator">
+    </div>
+    <script src="../dist/google-totp-common.js"></script>
+    <script src="../dist/google-totp-popup.js"></script>
+    <script src="../dist/google-totp-badge.js"></script>
+    <script src="../dist/passkey-header.js"></script>
+    <script src="../dist/passkey-list.js"></script>
+    <script src="../dist/pk-cache.js"></script>
+    <script src="../dist/full-backup.js"></script>
+    <script src="../dist/popup.js"></script>
+    <iframe src="argon.html"
+        id="argon-sandbox"
+        style="display: none;"></iframe>
+</body>
+
+</html>

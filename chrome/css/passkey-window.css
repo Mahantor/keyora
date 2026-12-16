@@ -1,0 +1,488 @@
+/* ==========================================================================
+   Authenticator — passkey UI (confirm window + passkey manager)
+   Replaces css/passkey-ui.css for view/passkey.html and view/passkeys.html.
+   The OTP popup keeps the old sheet: this file never touches .entry/.sector.
+   Design: quiet surfaces, one accent, generous hit areas, real hierarchy.
+   ========================================================================== */
+
+/* Bundled UI face — MiSans, the same family the rest of the extension uses.
+ * Ship the file rather than naming it in a stack: the earlier attempt listed
+ * "Segoe UI Variable Text" first, which ships with Windows 11 only, so on
+ * Windows 10 the stack fell straight through to plain Segoe UI and the text
+ * looked unchanged. */
+@font-face {
+  font-family: "MiSans";
+  src: url("../fonts/MiSans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* One dark surface system, one accent, shared with passkey-ui.css so the
+ * confirm window, the manager and the in-page picker cannot drift apart.
+ * Semantic names are unchanged — only the values moved. */
+:root {
+  --bg: #0f141b;              /* page canvas              */
+  --surface: #151a21;        /* card                     */
+  --surface-2: #1b222b;     /* inputs, subtle fills     */
+  --line: #232b36;           /* hairline                 */
+  --line-strong: #303a48;   /* emphasised hairline      */
+  --ink: #e6edf6;             /* primary text             */
+  --ink-2: #9aa7b8;          /* secondary text           */
+  --ink-3: #6b7788;          /* hint text                */
+  --accent: #4c8dff;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(76, 141, 255, .14);
+  --accent-strong: #6ea8ff;
+  --hover: #222a35;
+  --ok: #35c48a;
+  --warn-bg: #2a2213;
+  --warn-line: #4a3a15;
+  --warn-ink: #e5c07b;
+  --danger: #f0616d;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 12px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body.pk-page {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 13px/1.45 "MiSans", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden { display: none !important; }
+
+.pk-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px 14px 28px;
+}
+.pk-wrap.narrow {
+  max-width: 372px;
+  padding: 10px;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+}
+body.embed .pk-wrap.narrow { padding: 8px; }
+body.embed { background: transparent; }
+
+/* ---------- solo (confirm window) ----------
+ * The popup window is its own surface. Drawing a card inside it left a
+ * visible band of page background above and below — a "bigger box" around
+ * a box. Full-bleed removes the inner frame entirely, so whatever height
+ * the window ends up with reads as one dialog. */
+/* Firefox opens this window as a panel and IGNORES the height we ask for
+   (width is honoured, height is not), so the dialog has to look deliberate at
+   whatever height it gets. Full-height wrap + align-items:center puts the
+   card in the middle instead of pinned to the top with a void below.
+   min-height (not height) means the wrap still grows when the content is
+   taller than the window, so nothing gets clipped. */
+body.solo { background: var(--surface); }
+body.solo .pk-wrap.narrow {
+  padding: 0;
+  max-width: none;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+}
+/* In embed mode the relay sizes the iframe to this document's content, so
+   nothing here may stretch it: 100vh would be circular (the viewport IS the
+   panel) and would put the card back in the middle of a tall slab. */
+body.embed.solo .pk-wrap.narrow { min-height: 0; }
+body.solo .pk-card {
+  max-width: 430px;
+  margin: 0 auto;
+}
+body.solo .pk-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 13px 14px 11px;
+}
+
+/* ---------- card ---------- */
+.pk-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px;
+  width: 100%;
+}
+.pk-wrap:not(.narrow) .pk-card { padding: 16px; }
+
+/* ---------- header (confirm window) ---------- */
+/* One compact line: mark, product name, and the site. The old layout spent
+   150px on a centred brand block and a 42px key icon before the user saw
+   anything actionable. */
+.pk-head { display: flex; align-items: center; gap: 8px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+.pk-head-main { min-width: 0; flex: 1; }
+.pk-name { font-size: 12px; font-weight: 620; letter-spacing: -.1px; line-height: 1.25; }
+.pk-hostline { display: flex; align-items: center; gap: 5px; margin-top: 1px; min-width: 0; }
+.pk-hostline .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
+.pk-hostline .fav { width: 13px; height: 13px; border-radius: 3px; flex: none; }
+.pk-hostline .host {
+  font-size: 11.5px; color: var(--ink-3); font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pk-hostline .origin { display: none; }
+
+.pk-logo {
+  width: 26px; height: 26px; border-radius: 8px; flex: none;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #8a6eff, #4c8dff);
+  color: #fff; font-weight: 700; font-size: 12px; letter-spacing: .2px;
+}
+
+/* ---------- lead ---------- */
+.pk-lead { padding: 10px 0 9px; }
+.pk-lead h2 { margin: 0; font-size: 15px; font-weight: 620; letter-spacing: -.3px; }
+.pk-sub { margin: 3px 0 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.45; }
+
+/* manager page header */
+.pk-top { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+.pk-top h1 {
+  font-size: 16px; margin: 0; font-weight: 680; letter-spacing: -.25px;
+  display: flex; align-items: center; gap: 7px;
+}
+.pk-top p { margin: 2px 0 0; font-size: 12px; color: var(--ink-3); }
+.pk-count {
+  font-size: 11px; font-weight: 650; padding: 1px 7px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.pk-gearbtn {
+  flex: none; width: 32px; height: 32px; border-radius: 9px;
+  display: grid; place-items: center;
+  background: var(--surface); color: var(--ink-2);
+  border: 1px solid var(--line); cursor: pointer;
+}
+.pk-gearbtn:hover { background: var(--surface-2); color: var(--ink); }
+.pk-gearbtn[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+/* ---------- notices ---------- */
+.pk-warn {
+  background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink);
+  border-radius: var(--radius-sm); padding: 9px 11px; font-size: 12px;
+  margin-bottom: 12px; line-height: 1.5;
+}
+.pk-err {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent);
+  color: var(--danger);
+  border-radius: var(--radius-sm); padding: 9px 11px; font-size: 12px;
+  margin: 10px 0; line-height: 1.5;
+}
+
+/* ---------- form ---------- */
+.pk-label {
+  display: block; font-size: 11px; font-weight: 620; color: var(--ink-3);
+  text-transform: uppercase; letter-spacing: .5px; margin: 12px 0 6px;
+}
+.pk-input {
+  width: 100%; padding: 10px 11px; font: inherit; font-size: 13px;
+  color: var(--ink); background: var(--surface-2);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  outline: none;
+}
+.pk-input:focus {
+  border-color: var(--accent); background: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* ---------- passkey list ---------- */
+.pk-list { display: flex; flex-direction: column; gap: 6px; }
+
+/* Five Google accounts made the card ~400px tall and pushed the action row
+ * past the bottom of the window. Cap the list and scroll it instead of
+ * letting the number of keys decide how big the dialog gets.
+ * 160px == exactly three rows: a fractional row looked like a broken clip. */
+body.solo .pk-list {
+  max-height: 160px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 1px;
+  scrollbar-width: thin;
+}
+
+.pk-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 9px;
+  /* White rows on the lavender card — the surface pair Proton uses
+     (--background-weak rows over --background-norm). */
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color .12s, background .12s, box-shadow .12s;
+  outline: none;
+}
+.pk-item:hover { background: var(--hover); border-color: var(--line-strong); }
+/* Informational row (duplicate list): the Update pill is the only action. */
+.pk-item.readonly { cursor: default; }
+.pk-item.readonly:hover { background: var(--surface-2); border-color: var(--line); }
+.pk-item:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 24%, transparent); }
+.pk-item.sel {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* Proton's row icon is a flat lavender tile (.pass-item-icon uses
+   --interaction-weak), not a per-key rainbow avatar. The tint is gone from
+   the markup too — see itemNode() in dist/passkey-popup.js. */
+.pk-item .av {
+  width: 30px; height: 30px; border-radius: 8px; flex: none;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent-strong);
+  font-weight: 600; font-size: 12.5px;
+}
+.pk-item .meta { min-width: 0; flex: 1; }
+.pk-item .t {
+  font-size: 13px; font-weight: 600; letter-spacing: -.1px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pk-item .u {
+  font-size: 11.5px; color: var(--ink-2); margin-top: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pk-item.sel .t { color: var(--accent-strong); }
+.pk-item.sel::after {
+  content: "✓"; margin-left: auto; flex: none;
+  color: var(--accent-strong); font-size: 13px; font-weight: 700;
+}
+
+/* ---------- empty state ---------- */
+.pk-empty {
+  text-align: center; padding: 12px 10px 10px;
+  background: var(--surface-2); border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.pk-empty .ico { color: var(--ink-3); margin-bottom: 6px; }
+.pk-empty .ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pk-empty b { display: block; font-size: 12px; font-weight: 620; margin-bottom: 3px; }
+.pk-empty p { margin: 0; font-size: 11px; color: var(--ink-3); line-height: 1.5; }
+
+/* The diagnostics used to be printed straight into the empty state, which
+ * made the "no passkey" case — the one where the dialog should be at its
+ * smallest — the tallest of all: ~120px of base64 ids the user cannot act
+ * on. Keep them, but behind a toggle so the default state stays compact. */
+.pk-diag-toggle {
+  margin: 9px 0 0; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 10.5px; font-weight: 550; color: var(--ink-3);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.pk-diag-toggle:hover { color: var(--ink-2); }
+.pk-diag {
+  margin: 8px 0 0; padding: 7px 8px; text-align: left;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; font: 10.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--ink-2); white-space: pre-wrap; word-break: break-word; max-height: 96px; overflow: auto;
+}
+
+/* ---------- actions ---------- */
+/* Four equal-weight stacked buttons made every choice look equally likely.
+   One primary, two quiet verbs, one opt-out link. */
+.pk-actions { display: flex; flex-direction: column; gap: 4px; margin-top: 11px; }
+.pk-actions-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.pk-actions-row .pk-btn { flex: 1; }
+
+.pk-btn {
+  appearance: none; font: inherit; font-size: 12.5px; font-weight: 580;
+  padding: 8px 12px; border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  transition: background .12s, border-color .12s, opacity .12s;
+  text-align: center;
+}
+.pk-btn:hover:not(:disabled) { background: var(--surface-2); }
+.pk-btn:disabled { opacity: .55; cursor: default; }
+.pk-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pk-btn.primary {
+  height: 36px; background: var(--accent); border-color: transparent;
+  color: var(--accent-ink); font-weight: 620; font-size: 12.5px;
+}
+.pk-btn.primary:hover:not(:disabled) { filter: brightness(1.07); }
+.pk-btn.quiet {
+  border-color: transparent; background: transparent;
+  color: var(--ink-2); font-weight: 540; padding: 6px 9px; font-size: 11.5px;
+}
+.pk-btn.quiet:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.pk-btn.link {
+  border-color: transparent; background: transparent; color: var(--ink-3);
+  font-size: 10.5px; font-weight: 500; padding: 1px 4px; text-decoration: underline;
+  text-underline-offset: 2px; align-self: center;
+}
+.pk-btn.link:hover:not(:disabled) { color: var(--ink-2); background: transparent; }
+/* Empty state: the primary is hidden, so "Use browser instead" takes the
+   accent colour. It keeps its half of the row — a full-width button above a
+   lone "Cancel" looked like two primaries stacked. */
+.pk-btn.promote {
+  border-color: var(--accent); color: var(--accent);
+  background: var(--accent-soft); font-weight: 640;
+}
+/* Demoted primary: used when a duplicate exists, because "create another
+   one" must not look like the recommended action next to per-row Updates. */
+.pk-btn.soft {
+  height: 36px; background: var(--surface-2); color: var(--accent-strong);
+  border-color: var(--line-strong); font-weight: 600;
+}
+.pk-btn.soft:hover:not(:disabled) { background: var(--accent-soft); }
+
+/* Per-row action in the duplicate list — Proton's "Update" pill: a light
+   lavender capsule with deep purple text, sitting at the end of the row. */
+.pk-update {
+  flex: none; margin-left: auto;
+  appearance: none; font: inherit; font-size: 12px; font-weight: 600;
+  padding: 6px 15px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--accent-soft); color: var(--accent-strong);
+  transition: background .12s;
+}
+.pk-update:hover { background: var(--hover); }
+.pk-update:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Delete control on a duplicate row: a quiet × that turns into a red
+   "Delete" pill on the first click and only removes the key on the second.
+   A single click on a bare × was too easy to hit by accident, and a passkey
+   cannot be recovered once it is gone. */
+.pk-delkey {
+  flex: none; margin-left: 6px;
+  appearance: none; font: inherit;
+  width: 26px; height: 26px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--ink-3);
+  transition: background .12s, color .12s;
+}
+.pk-delkey:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
+.pk-delkey:focus-visible { outline: 2px solid var(--danger); outline-offset: 1px; }
+.pk-delkey svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.pk-delkey.armed {
+  width: auto; padding: 0 12px; height: 26px;
+  background: var(--danger); color: #fff;
+  font-size: 11.5px; font-weight: 600;
+}
+.pk-delkey:disabled { opacity: .6; cursor: default; }
+
+/* ---------- footer / spinner ---------- */
+.pk-foot { margin-top: 12px; text-align: center; font-size: 11px; color: var(--ink-3); }
+.pk-foot a { color: var(--ink-2); }
+#loading { display: grid; place-items: center; padding: 22px 0; }
+.pk-spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--line-strong); border-top-color: var(--accent);
+  animation: pkspin .7s linear infinite;
+}
+@keyframes pkspin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pk-spinner { animation-duration: 2s; } }
+
+/* ---------- manager: prefs ---------- */
+.pk-prefs {
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--radius-sm); padding: 11px 12px; margin-bottom: 12px;
+}
+.pk-prefs-title { font-size: 11px; font-weight: 650; color: var(--ink-3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+.pk-prefs-row { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.pk-prefs-row input { margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.pk-prefs-body { display: block; }
+.pk-prefs-body b { font-size: 12.5px; font-weight: 620; }
+.pk-prefs-body small { display: block; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; margin-top: 2px; }
+.pk-prefs-state { margin-top: 8px; font-size: 11px; color: var(--ink-3); }
+
+/* ---------- manager: search / backup ---------- */
+.pk-search {
+  width: 100%; padding: 9px 11px; font: inherit; font-size: 13px;
+  background: var(--surface-2); color: var(--ink);
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  outline: none; margin-bottom: 9px;
+}
+.pk-search:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.pk-backup { display: flex; align-items: center; gap: 7px; margin-bottom: 12px; flex-wrap: wrap; }
+.pk-backup .pk-btn { padding: 7px 11px; font-size: 12px; }
+.pk-backup-state { font-size: 11.5px; color: var(--ink-3); }
+.pk-backup-state.ok { color: var(--ok); }
+.pk-backup-state.bad { color: var(--danger); }
+
+/* ---------- manager: rows ---------- */
+.prow {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 9px 10px; border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+}
+.prow:hover { background: var(--surface-2); border-color: var(--line); }
+.prow .av {
+  width: 32px; height: 32px; border-radius: 9px; flex: none;
+  display: grid; place-items: center; color: #fff; font-weight: 650; font-size: 13px;
+}
+.prow .info { flex: 1; min-width: 0; }
+.prow .t { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prow .s { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prow .info .d { font-size: 10.5px; color: var(--ink-3); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.prow > .d { display: flex; gap: 4px; flex: none; }
+.pk-ren, .pk-del {
+  width: 27px; height: 27px; border-radius: 7px; flex: none;
+  display: grid; place-items: center; cursor: pointer;
+  border: 1px solid transparent; background: transparent; color: var(--ink-3);
+}
+.pk-ren:hover { background: var(--accent-soft); color: var(--accent); }
+.pk-del:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); color: var(--danger); }
+
+.pk-detail {
+  flex: 1 0 100%; margin: 4px 0 2px 42px; padding: 9px 10px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 9px; font-size: 11.5px;
+}
+.pk-detail .f { display: flex; gap: 8px; padding: 2px 0; }
+.pk-detail .k { color: var(--ink-3); flex: none; min-width: 68px; }
+.pk-detail .v {
+  color: var(--ink-2); word-break: break-all;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px;
+}
+.pk-detail-acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+.pk-confirm {
+  display: flex; align-items: center; gap: 8px; flex: 1 0 100%;
+  margin: 4px 0 2px 42px;
+  padding: 8px 10px; background: var(--warn-bg);
+  border: 1px solid var(--warn-line); border-radius: 9px; font-size: 11.5px; color: var(--warn-ink);
+}
+.pk-confirm .msg { flex: 1; }
+.pk-cbtn {
+  font: inherit; font-size: 11.5px; font-weight: 600; padding: 5px 9px;
+  border-radius: 7px; cursor: pointer; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink);
+}
+.pk-cbtn.pk-cyes { background: var(--danger); border-color: transparent; color: #fff; }
+.pk-cbtn.pk-cno { background: transparent; }
+
+.pk-editor {
+  display: flex; flex-direction: column; gap: 7px; flex: 1 0 100%; margin: 4px 0 2px 42px;
+  padding: 10px; background: var(--surface-2);
+  border: 1px solid var(--line); border-radius: 9px;
+}
+/* The editor is injected INSIDE .info (passkey-manage.js), the detail and
+   confirm strips into the row itself — same look, different parent. */
+.info .pk-editor,
+.info .pk-detail,
+.info .pk-confirm { margin-left: 0; flex: none; }
+.pk-editor .pk-input { font-size: 12.5px; padding: 8px 9px; }
+
+.pk-empty-list {
+  text-align: center; padding: 26px 14px; color: var(--ink-3); font-size: 12.5px;
+  border: 1px dashed var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+@media (max-width: 420px) {
+  .pk-wrap { padding: 12px 10px 20px; }
+  .pk-card { padding: 14px; }
+  .pk-detail, .pk-editor { margin-left: 0; }
+}

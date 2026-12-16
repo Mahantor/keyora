@@ -1,0 +1,616 @@
+{
+  "extName": {
+    "message": "Keyora",
+    "description": "Extension Name."
+  },
+  "extShortName": {
+    "message": "Keyora",
+    "description": "Extension Short Name."
+  },
+  "extDesc": {
+    "message": "One-time codes and passkeys in a single vault.",
+    "description": "Extension Description."
+  },
+  "added": {
+    "message": " bol pridaný.",
+    "description": "Added Account."
+  },
+  "errorqr": {
+    "message": "QR kód sa nepodarilo rozpoznať.",
+    "description": "QR Error."
+  },
+  "errorsecret": {
+    "message": "Neplatný tajný kľúč účtu",
+    "description": "Secret Error."
+  },
+  "add_code": {
+    "message": "Pridať účet",
+    "description": "Add account."
+  },
+  "add_qr": {
+    "message": "Naskenovať QR kód",
+    "description": "Scan QR Code."
+  },
+  "add_secret": {
+    "message": "Ručné zadanie",
+    "description": "Manual Entry."
+  },
+  "migration_fail": {
+    "message": "Import zlyhal. Ak prenášate údaje z aplikácie Google Authenticator, znova ich z nej vyexportujte a skúste to ešte raz.",
+    "description": "Import migration data failed."
+  },
+  "migration_partly_fail": {
+    "message": "Niektoré údaje účtov sa nepodarilo importovať.",
+    "description": "Some migration data is broken."
+  },
+  "close": {
+    "message": "Zavrieť",
+    "description": "Close."
+  },
+  "ok": {
+    "message": "Ok",
+    "description": "OK."
+  },
+  "yes": {
+    "message": "Áno",
+    "description": "Yes."
+  },
+  "no": {
+    "message": "Nie",
+    "description": "No."
+  },
+  "account": {
+    "message": "Účet",
+    "description": "Account."
+  },
+  "accountName": {
+    "message": "Používateľské meno",
+    "description": "Account Name."
+  },
+  "issuer": {
+    "message": "Vydavateľ",
+    "description": "Issuer."
+  },
+  "secret": {
+    "message": "Tajný kľúč",
+    "description": "Secret."
+  },
+  "updateSuccess": {
+    "message": "Úspešné.",
+    "description": "Update Success."
+  },
+  "updateFailure": {
+    "message": "Zlyhalo.",
+    "description": "Update Failure."
+  },
+  "about": {
+    "message": "O aplikácii",
+    "description": "About."
+  },
+  "settings": {
+    "message": "Nastavenia",
+    "description": "Settings."
+  },
+  "security": {
+    "message": "Zabezpečenie",
+    "description": "Security."
+  },
+  "current_phrase": {
+    "message": "Súčasné heslo",
+    "description": "Current Passphrase."
+  },
+  "new_phrase": {
+    "message": "Nové heslo",
+    "description": "New Passphrase."
+  },
+  "phrase": {
+    "message": "Heslo",
+    "description": "Passphrase."
+  },
+  "confirm_phrase": {
+    "message": "Potvrdiť heslo",
+    "description": "Confirm Passphrase."
+  },
+  "confirm_delete": {
+    "message": "Naozaj chcete odstrániť tento účet? Túto akciu nie je možné vrátiť späť.",
+    "description": "Remove entry confirmation"
+  },
+  "confirm_delete_all": {
+    "message": "Rozumiem, že všetky moje údaje budú nenávratne odstránené.",
+    "description": "Message that user is required to acknowledge before clearing all data."
+  },
+  "delete_all": {
+    "message": "Resetovať Authenticator"
+  },
+  "delete_all_warning": {
+    "message": "Týmto odstránite všetky svoje údaje a úplne resetujete Authenticator. Odstránené údaje sa už nebudú dať obnoviť! Pred resetovaním aplikácie Authenticator zvážte uloženie zálohy."
+  },
+  "security_warning": {
+    "message": "Týmto heslom sa zašifrujú vaše účty. Ak heslo zabudnete, nikto vám nedokáže pomôcť.",
+    "description": "Passphrase Warning."
+  },
+  "update": {
+    "message": "Aktualizovať",
+    "description": "Update."
+  },
+  "phrase_incorrect": {
+    "message": "Nový účet nemôžete pridať, kým nie sú všetky účty dešifrované. Pred pokračovaním zadajte prosím správne heslo.",
+    "description": "Passphrase Incorrect."
+  },
+  "phrase_incorrect_export": {
+    "message": "Účty, ktoré sa nepodarilo dešifrovať, nebudú súčasťou tejto zálohy.",
+    "description": "Skip Unable-decripted Data."
+  },
+  "phrase_not_match": {
+    "message": "Heslá sa nezhodujú.",
+    "description": "Passphrase Not Match."
+  },
+  "encrypted": {
+    "message": "Zašifrované",
+    "description": "Encrypted."
+  },
+  "copied": {
+    "message": "Skopírované",
+    "description": "Copied."
+  },
+  "feedback": {
+    "message": "Spätná väzba",
+    "description": "Feedback."
+  },
+  "translate": {
+    "message": "Preložiť",
+    "description": "Translate."
+  },
+  "source": {
+    "message": "Zdrojový kód",
+    "description": "Source Code."
+  },
+  "passphrase_info": {
+    "message": "Zadajte heslo na dešifrovanie údajov účtov.",
+    "description": "Passphrase Info"
+  },
+  "sync_clock": {
+    "message": "Synchronizovať hodiny s Google",
+    "description": "Sync Clock"
+  },
+  "remember_phrase": {
+    "message": "Zapamätať si heslo",
+    "description": "Remember Passphrase"
+  },
+  "clock_too_far_off": {
+    "message": "Pozor! Vaše lokálne hodiny sú príliš nepresné, pred pokračovaním ich prosím opravte.",
+    "description": "Local Time is Too Far Off"
+  },
+  "remind_backup": {
+    "message": "Máte zálohu svojich účtov? Nečakajte, kým bude neskoro!",
+    "description": "Remind Backup"
+  },
+  "capture_failed": {
+    "message": "Snímanie zlyhalo, obnovte prosím stránku a skúste to znova.",
+    "description": "Capture Failed"
+  },
+  "capture_local_file_failed": {
+    "message": "Pokúšate sa naskenovať QR kód z lokálneho súboru? Použite radšej možnosť Importovať zálohu z QR obrázka.",
+    "description": "Import QR image backup instead of scan local image"
+  },
+  "based_on_time": {
+    "message": "Založené na čase",
+    "description": "Time Based"
+  },
+  "based_on_counter": {
+    "message": "Založené na počítadle",
+    "description": "Counter Based"
+  },
+  "resize_popup_page": {
+    "message": "Predvoľby",
+    "description": "Popup Page Settings"
+  },
+  "scale": {
+    "message": "Mierka",
+    "description": "Scale"
+  },
+  "export_info": {
+    "message": "Upozornenie: všetky zálohy sú nezašifrované.",
+    "description": "Export menu info text"
+  },
+  "download_backup": {
+    "message": "Stiahnuť súbor zálohy",
+    "description": "Download backup file."
+  },
+  "import_backup": {
+    "message": "Importovať zálohu",
+    "description": "Import backup."
+  },
+  "import_backup_file": {
+    "message": "Importovať súbor zálohy",
+    "description": "Import backup file."
+  },
+  "import_backup_qr": {
+    "message": "Importovať zálohu z QR obrázka",
+    "description": "Import qr image backup."
+  },
+  "import_qr_images": {
+    "message": "Importovať QR obrázky",
+    "description": "Import qr images. Shown as add account method."
+  },
+  "import_backup_code": {
+    "message": "Importovať textovú zálohu",
+    "description": "Import backup code."
+  },
+  "import_otp_urls": {
+    "message": "Importovať OTP adresy URL",
+    "description": "Import OTP URLs. Shown as add account method."
+  },
+  "import_backup_qr_partly_failed": {
+    "message": "Import prebehol úspešne, ale niektoré QR kódy sa nepodarilo rozpoznať.",
+    "description": "Import successful, but some QR image cannot be recognized."
+  },
+  "import_backup_qr_in_batches": {
+    "message": "Môžete vybrať viacero súborov a importovať zálohu hromadne.",
+    "description": "You can select multiple image files to import backup in batches."
+  },
+  "show_all_entries": {
+    "message": "Zobraziť všetky položky",
+    "description": "Show all entries."
+  },
+  "dropbox_risk": {
+    "message": "Upozornenie: zálohy nie sú zašifrované. Používate ich na vlastné riziko.",
+    "description": "Backup risk warning."
+  },
+  "import_error_password": {
+    "message": "Na import záloh musíte zadať správne heslo.",
+    "description": "Error password warning when import backups."
+  },
+  "local_passphrase_warning": {
+    "message": "Vaše heslo je uložené lokálne, zmeňte ho prosím ihneď v ponuke Zabezpečenie.",
+    "description": "localStorage password warning."
+  },
+  "remove": {
+    "message": "Odstrániť",
+    "description": "Remove password."
+  },
+  "download_enc_backup": {
+    "message": "Stiahnuť zálohu chránenú heslom",
+    "description": "Download Encrypted Backup"
+  },
+  "search": {
+    "message": "Hľadať",
+    "description": "Search"
+  },
+  "popout": {
+    "message": "Režim vyskakovacieho okna",
+    "description": "Make window turn into persistent popup"
+  },
+  "lock": {
+    "message": "Uzamknúť",
+    "description": "Lock accounts"
+  },
+  "edit": {
+    "message": "Upraviť",
+    "description": "Edit"
+  },
+  "manual_dropbox": {
+    "message": "Ručné zálohovanie",
+    "description": "Manual backup"
+  },
+  "use_autofill": {
+    "message": "Používať automatické vypĺňanie",
+    "description": "Use Autofill"
+  },
+  "use_high_contrast": {
+    "message": "Používať vysoký kontrast",
+    "description": "Use High Contrast"
+  },
+  "theme": {
+    "message": "Motív",
+    "description": "Theme"
+  },
+  "theme_light": {
+    "message": "Svetlý",
+    "description": "Light theme"
+  },
+  "theme_dark": {
+    "message": "Tmavý",
+    "description": "Dark theme"
+  },
+  "theme_simple": {
+    "message": "Jednoduchý",
+    "description": "Simple theme"
+  },
+  "theme_compact": {
+    "message": "Kompaktný",
+    "description": "Compact theme"
+  },
+  "theme_high_contrast": {
+    "message": "Vysoký kontrast",
+    "description": "High Contrast theme"
+  },
+  "theme_flat": {
+    "message": "Plochý",
+    "description": "Flat theme"
+  },
+  "storage_sync_info": {
+    "message": "Automaticky zálohujte svoje údaje do úložísk tretích strán.",
+    "description": "3rd party backup info"
+  },
+  "browser_sync": {
+    "message": "Synchronizácia prehliadača",
+    "description": "Storage location"
+  },
+  "sign_in": {
+    "message": "Prihlásiť sa",
+    "description": "Sign in to 3rd party storage services"
+  },
+  "sign_in_business": {
+    "message": "Prihlásiť sa (firemný účet)",
+    "description": "Sign in to 3rd party storage services"
+  },
+  "onedrive_business_perms": {
+    "message": "Prečo firemné účty vyžadujú viac oprávnení?"
+  },
+  "log_out": {
+    "message": "Odhlásiť sa",
+    "description": "Sign out of 3rd party storage services"
+  },
+  "token_revoked": {
+    "message": "Pri pripájaní k vášmu účtu $SERVICE$ sa vyskytol problém, prihláste sa prosím znova.",
+    "description": "Error authenticating to backup service. $SERVICE$ will be replaced with a proper noun (E.g.: 'Google Drive' or 'Dropbox')",
+    "placeholders": {
+      "service": {
+        "content": "$1",
+        "example": "Google Drive"
+      }
+    }
+  },
+  "otp_unsupported_warn": {
+    "message": "Máte jeden alebo viac účtov Steam či Blizzard. Nezašifrované zálohy nebudú používať štandardizovaný formát zálohy.",
+    "description": "Warning if using account that is not supported by standard backup format."
+  },
+  "otp_backup_inform": {
+    "message": "Zálohy môžete importovať aj z niektorých iných aplikácií.",
+    "description": "Info text on import page"
+  },
+  "otp_backup_learn": {
+    "message": "Zistiť viac",
+    "description": "learn more link on import page. Placed after otp_backup_inform"
+  },
+  "loading": {
+    "message": "Načítava sa..."
+  },
+  "autolock": {
+    "message": "Uzamknúť po"
+  },
+  "minutes": {
+    "message": "minútach"
+  },
+  "advanced": {
+    "message": "Rozšírené"
+  },
+  "period": {
+    "message": "Perióda"
+  },
+  "type": {
+    "message": "Typ"
+  },
+  "invalid": {
+    "message": "Neplatné"
+  },
+  "digits": {
+    "message": "Počet číslic"
+  },
+  "algorithm": {
+    "message": "Algoritmus"
+  },
+  "smart_filter": {
+    "message": "Inteligentný filter"
+  },
+  "backup": {
+    "message": "Záloha"
+  },
+  "backup_file_info": {
+    "message": "Zálohujte svoje údaje do súboru."
+  },
+  "password_policy_default_hint": {
+    "message": "Vaše heslo nespĺňa bezpečnostné požiadavky vašej organizácie. Ďalšie informácie získate od svojho správcu."
+  },
+  "advisor": {
+    "message": "Poradca"
+  },
+  "advisor_insight_password_not_set": {
+    "message": "Nastavte si heslo na ochranu svojich údajov."
+  },
+  "advisor_insight_auto_lock_not_set": {
+    "message": "Zapnite automatické uzamykanie na ochranu svojich údajov."
+  },
+  "advisor_insight_browser_sync_not_enabled": {
+    "message": "Synchronizácia prehliadača je vypnutá. Po jej zapnutí sa účty budú synchronizovať medzi prehliadačmi."
+  },
+  "advisor_insight_auto_fill_not_enabled": {
+    "message": "Môžete zapnúť automatické vypĺňanie, ktoré bude kódy dopĺňať priamo na webových stránkach."
+  },
+  "advisor_insight_smart_filter_not_enabled": {
+    "message": "Zapnutie inteligentného filtra umožňuje rýchly prístup k účtom."
+  },
+  "show_all_insights": {
+    "message": "Zobraziť všetky odporúčania."
+  },
+  "no_insight_available": {
+    "message": "Nenašli sa žiadne odporúčania, všetko vyzerá dobre!"
+  },
+  "danger": {
+    "message": "Nebezpečenstvo"
+  },
+  "warning": {
+    "message": "Upozornenie"
+  },
+  "info": {
+    "message": "Informácia"
+  },
+  "dismiss": {
+    "message": "Skryť"
+  },
+  "learn_more": {
+    "message": "Zistiť viac"
+  },
+  "enable_context_menu": {
+    "message": "Pridať do kontextovej ponuky"
+  },
+  "no_entires": {
+    "message": "Žiadne účty na zobrazenie. Pridajte si svoj prvý účet."
+  },
+  "permissions": {
+    "message": "Oprávnenia"
+  },
+  "permission_revoke": {
+    "message": "Odvolať"
+  },
+  "permission_show_required_permissions": {
+    "message": "Zobraziť neodvolateľné oprávnenia"
+  },
+  "permission_required": {
+    "message": "Toto oprávnenie je povinné a nedá sa odvolať."
+  },
+  "permission_active_tab": {
+    "message": "Prístup k aktuálnej karte na skenovanie QR kódov."
+  },
+  "permission_storage": {
+    "message": "Prístup k úložisku prehliadača na ukladanie údajov účtov."
+  },
+  "permission_identity": {
+    "message": "Umožňuje prihlásenie do úložísk tretích strán."
+  },
+  "permission_alarms": {
+    "message": "Umožňuje fungovanie automatického uzamykania."
+  },
+  "permission_scripting": {
+    "message": "Vkladá skripty do aktuálnej karty na skenovanie QR kódov a umožňuje fungovanie automatického vypĺňania."
+  },
+  "permission_clipboard_write": {
+    "message": "Udeľuje prístup do schránky iba na zápis, aby sa po kliknutí na účet skopíroval kód do schránky."
+  },
+  "permission_context_menus": {
+    "message": "Pridá Authenticator do kontextovej ponuky."
+  },
+  "permission_sync_clock": {
+    "message": "Umožňuje synchronizáciu hodín s Google."
+  },
+  "permission_dropbox": {
+    "message": "Umožňuje zálohovanie do služby Dropbox."
+  },
+  "permission_dropbox_cannot_revoke": {
+    "message": "Najskôr musíte vypnúť zálohovanie do služby Dropbox."
+  },
+  "permission_drive": {
+    "message": "Umožňuje zálohovanie do služby Google Drive."
+  },
+  "permission_drive_cannot_revoke": {
+    "message": "Najskôr musíte vypnúť zálohovanie do služby Google Drive."
+  },
+  "permission_onedrive": {
+    "message": "Umožňuje zálohovanie do služby OneDrive."
+  },
+  "permission_onedrive_cannot_revoke": {
+    "message": "Najskôr musíte vypnúť zálohovanie do služby OneDrive."
+  },
+  "permission_unknown_permission": {
+    "message": "Neznáme oprávnenie. Ak vidíte túto správu, pošlite prosím hlásenie o chybe."
+  },
+  "phrase_wrong": {
+    "message": "Nesprávne heslo"
+  },
+  "activate_auto_filter": {
+    "message": "Upozornenie: inteligentný filter priraďuje názov domény k účtu len približne. Pred zadaním kódu vždy skontrolujte, či ste na správnej webovej stránke!"
+  },
+  "version_label": {
+    "message": "Verzia",
+    "description": "Label shown before the version number in the settings menu footer."
+  },
+  "backup_encrypt_title": {
+    "message": "Password-protected backup",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_info": {
+    "message": "Optional: encrypt the backup file with a password. You will need the same password to restore it.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_password": {
+    "message": "Password",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_confirm": {
+    "message": "Confirm password",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_encrypt": {
+    "message": "Encrypt and download",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_encrypting": {
+    "message": "Encrypting…",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_decrypting": {
+    "message": "Decrypting…",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_saved": {
+    "message": "Encrypted backup saved",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_too_short": {
+    "message": "Password must be at least 6 characters.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_mismatch": {
+    "message": "Passwords do not match.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_unlock_title": {
+    "message": "Encrypted backup",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_unlock_info": {
+    "message": "Enter the password that was used to encrypt this backup file.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_unlock": {
+    "message": "Unlock",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_need_password": {
+    "message": "Enter the backup password.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_wrong": {
+    "message": "Wrong password or corrupted backup file.",
+    "description": "Password-protected full backup."
+  },
+  "backup_encrypt_cancel": {
+    "message": "Cancel",
+    "description": "Password-protected full backup."
+  },
+  "backup_restore_reading": {
+    "message": "Reading backup…",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_invalid": {
+    "message": "This file is not a valid backup.",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_failed": {
+    "message": "Restore failed.",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_done": {
+    "message": "Backup restored",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_codes": {
+    "message": "codes",
+    "description": "In-window backup restore and new branding."
+  },
+  "backup_restore_passkeys": {
+    "message": "passkeys",
+    "description": "In-window backup restore and new branding."
+  }
+}

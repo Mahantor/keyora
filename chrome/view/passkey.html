@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Keyora</title>
+<link rel="stylesheet" href="../css/passkey-window.css" />
+</head>
+<body class="pk-page solo">
+<div class="pk-wrap narrow">
+  <div class="pk-card">
+
+    <header class="pk-head">
+      <div class="pk-logo">A</div>
+      <div class="pk-head-main">
+        <div class="pk-name">Authenticator</div>
+        <div class="pk-hostline">
+          <span class="dot"></span>
+          <img class="fav hidden" id="favicon" alt="" />
+          <span class="host" id="origin"></span>
+          <span class="origin hidden" id="originFull"></span>
+        </div>
+      </div>
+    </header>
+
+    <div id="loading"><div class="pk-spinner"></div></div>
+
+    <div id="main" class="hidden">
+      <div class="pk-lead">
+        <h2 id="title">Sign in with your passkey</h2>
+        <p class="pk-sub hidden" id="subtitle"></p>
+      </div>
+
+      <div id="lockedBox" class="pk-warn hidden">Vault is locked by your passphrase. Unlock the extension first, then retry.</div>
+
+      <div id="createBox" class="hidden">
+        <label class="pk-label" for="label">Passkey name</label>
+        <input class="pk-input" type="text" id="label" maxlength="120" autocomplete="off" />
+        <label class="pk-label" for="username">Username (optional)</label>
+        <input class="pk-input" type="text" id="username" maxlength="120" autocomplete="off" />
+        <div id="dupWarn" class="pk-warn hidden"></div>
+        <div id="replaceBox" class="hidden">
+          <label class="pk-label">Passkeys already using this username</label>
+          <div class="pk-list" id="existing"></div>
+        </div>
+      </div>
+
+      <div id="authBox" class="hidden">
+        <div class="pk-list" id="pick"></div>
+        <div id="emptyState" class="pk-empty hidden">
+          <b>No passkey for this site</b>
+          <p id="emptyMsg">Use the browser instead, or cancel and add a passkey here first.</p>
+          <button type="button" id="diagToggle" class="pk-diag-toggle hidden">Show details</button>
+          <div id="emptyDiag" class="pk-diag hidden"></div>
+        </div>
+      </div>
+
+      <div id="err" class="pk-err hidden"></div>
+
+      <div class="pk-actions">
+        <button id="ok" class="pk-btn primary">Sign in</button>
+        <div class="pk-actions-row">
+          <button id="browser" class="pk-btn quiet">Use browser instead</button>
+          <button id="cancel" class="pk-btn quiet">Cancel</button>
+        </div>
+        <button id="never" class="pk-btn link">Never ask on this site</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../dist/passkey-popup.js"></script>
+</body>
+</html>

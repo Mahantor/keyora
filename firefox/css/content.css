@@ -1,0 +1,95 @@
+#__ga_grayLayout__ {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255,255,255,0.04);
+  z-index: 2147483647;
+  display: none;
+  cursor: crosshair;
+}
+
+#__ga_grayLayout__ .scan {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  opacity: 0.5;
+}
+
+#__ga_captureBox__ {
+  position: absolute;
+  border: #2a3546 1px dashed;
+  display: none;
+}
+
+#__authcode_toast__ {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #151a21;
+  color: #e6edf6;
+  font-family: "MiSans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 12px 16px;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25), 0 2px 8px rgba(15, 23, 42, 0.12);
+  max-width: 340px;
+  cursor: pointer;
+  animation: __authcode_toast_in 0.25s ease-out;
+}
+
+#__authcode_toast__ .toast-ring {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0c1d36, #16243d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+#__authcode_toast__ .toast-ring svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes __authcode_toast_in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*# sourceMappingURL=content.css.map */
+
+/* ---------------------------------------------------------------------------
+   MiSans — the single UI face for the whole extension.
+   Bundled as WOFF2 (3.94 MB) from the supplied MiSans.ttf (7.51 MB, 29k
+   glyphs, Medium). Declared 100..900 so one file serves every weight; the
+   browser synthesises bold where a heavier cut would be needed.
+   --------------------------------------------------------------------------- */
+@font-face {
+  font-family: "MiSans";
+  src: url("../fonts/MiSans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

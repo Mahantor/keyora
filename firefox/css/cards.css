@@ -1,0 +1,1020 @@
+/* Authenticator — "Card Deck" layer.
+ *
+ * Loaded last (after css/popup.css, css/passkey-ui.css and css/glass.css) and
+ * every rule is scoped to html[data-ui="glass"], so the compiled Vue markup,
+ * the theme machinery and the passkey page stay untouched.
+ *
+ * What it changes, and why:
+ *   - the continuous hairline rows of the glass layer become discrete cards:
+ *     one surface per account, a 10px gutter between them, so two entries can
+ *     never read as one block;
+ *   - one signal colour (sodium amber) owns the active account, the expiring
+ *     code and the countdown; the old blue/purple pills in the tab bar are
+ *     folded into the same palette;
+ *   - the six-digit code is the loudest thing on the card, everything else
+ *     recedes to graphite/ivory.
+ *
+ * Layout contract (from popup.css / glass.css, do not break):
+ *   #codes > div[drake="entryDrake"] > a.entry   ← one card per account
+ *   .entry grid areas: avatar/issuer/actions + code/code/sector
+ */
+
+html[data-ui="glass"] {
+  --card-top: rgba(30, 41, 54, .92);
+  --card-bottom: rgba(17, 24, 33, .94);
+  --card-edge: rgba(233, 239, 246, .075);
+  --card-edge-hover: rgba(233, 239, 246, .17);
+  --card-edge-active: rgba(240, 162, 60, .38);
+  --card-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .05),
+    0 1px 2px rgba(0, 0, 0, .45),
+    0 10px 24px -18px rgba(0, 0, 0, .95);
+  --card-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, .07),
+    0 2px 4px rgba(0, 0, 0, .45),
+    0 16px 30px -20px rgba(0, 0, 0, 1);
+  --card-radius: 15px;
+  --card-gap: 10px;
+}
+
+/* ---------------------------------------------------------------- deck shell */
+html[data-ui="glass"] #codes {
+  scroll-padding-top: 62px;
+}
+
+html[data-ui="glass"] #codes > div[drake],
+html[data-ui="glass"] #codes > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  padding: 4px 10px 16px;
+  background: transparent;
+}
+
+/* The empty state is a card too, otherwise the dashed ring floats. */
+html[data-ui="glass"] #codes .no-entry {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--card-radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .022), transparent);
+}
+
+/* ------------------------------------------------------------------ card */
+html[data-ui="glass"] #codes .entry {
+  position: relative;
+  grid-template-columns: 42px minmax(0, 1fr) 48px;
+  /* the code starts in the text column, not under the avatar, so the card has
+     one left alignment line instead of two */
+  grid-template-areas:
+    "avatar issuer actions"
+    "avatar account actions"
+    ". code sector";
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: center;
+  margin: 0;
+  padding: 14px 13px 13px;
+  border: 1px solid var(--card-edge);
+  border-radius: var(--card-radius);
+  background: linear-gradient(172deg, var(--card-top), var(--card-bottom));
+  box-shadow: var(--card-shadow);
+  color: var(--ivory);
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform .18s cubic-bezier(.2, .7, .3, 1),
+    border-color .18s ease-out,
+    box-shadow .18s ease-out,
+    background .18s ease-out;
+}
+
+/* a hairline of light across the top edge — makes the card read as raised */
+html[data-ui="glass"] #codes .entry::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .14), transparent);
+  opacity: .8;
+  pointer-events: none;
+}
+
+html[data-ui="glass"] #codes .entry:first-child {
+  border-top: 1px solid var(--card-edge);
+}
+
+html[data-ui="glass"] #codes .entry:last-child {
+  margin-bottom: 0;
+}
+
+html[data-ui="glass"] #codes .entry:hover {
+  border-color: var(--card-edge-hover);
+  background: linear-gradient(172deg, rgba(35, 47, 61, .94), rgba(20, 28, 38, .95));
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-1px);
+}
+
+html[data-ui="glass"] #codes .entry:active {
+  transform: translateY(0) scale(.995);
+}
+
+html[data-ui="glass"] #codes .entry:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* entrance: short, staggered, and skipped entirely for reduced motion */
+@keyframes authCardIn {
+  from { opacity: 0; transform: translateY(6px) scale(.99); }
+  to { opacity: 1; transform: none; }
+}
+
+html[data-ui="glass"] #codes .entry {
+  animation: authCardIn .26s cubic-bezier(.2, .75, .3, 1) both;
+}
+
+html[data-ui="glass"] #codes .entry:nth-child(2) { animation-delay: .02s; }
+html[data-ui="glass"] #codes .entry:nth-child(3) { animation-delay: .04s; }
+html[data-ui="glass"] #codes .entry:nth-child(4) { animation-delay: .06s; }
+html[data-ui="glass"] #codes .entry:nth-child(5) { animation-delay: .08s; }
+html[data-ui="glass"] #codes .entry:nth-child(n+6) { animation-delay: .1s; }
+
+/* ------------------------------------------------------------------ avatar */
+html[data-ui="glass"] #codes:not(.edit) .entry .avatar {
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(233, 239, 246, .09);
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .015));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
+  color: var(--slate);
+  font-size: 14px;
+  font-weight: 600;
+  align-self: center;
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry .avatar.has-logo {
+  background: #0b1119;
+  padding: 0;
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry .avatar img {
+  border-radius: inherit;
+}
+
+/* ------------------------------------------------------------------ text */
+html[data-ui="glass"] #codes:not(.edit) .entry .issuer {
+  min-width: 0;
+  padding: 0;
+  color: var(--ivory);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .005em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry .issuer.account {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  color: var(--slate);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.35;
+  letter-spacing: 0;
+  opacity: .92;
+  unicode-bidi: plaintext;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ code */
+html[data-ui="glass"] #codes:not(.edit) .entry .code {
+  min-width: 0;
+  padding: 0;
+  color: var(--ivory-strong);
+  font-family: var(--font-mono);
+  font-size: 31px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: .02em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow-wrap: normal;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+  transition: color .2s ease-out;
+}
+
+html[dir="rtl"][data-ui="glass"] #codes:not(.edit) .entry .code {
+  text-align: right;
+}
+
+html[dir="ltr"][data-ui="glass"] #codes:not(.edit) .entry .code {
+  text-align: left;
+}
+
+/* ------------------------------------------------------------------ countdown */
+html[data-ui="glass"] #codes:not(.edit) .entry .sector,
+html[data-ui="glass"] #codes:not(.edit) .entry .sector svg {
+  width: 40px;
+  height: 40px;
+}
+
+html[data-ui="glass"] #codes .entry .sector {
+  justify-self: end;
+  align-self: center;
+}
+
+html[data-ui="glass"] #codes .entry .sector circle {
+  fill: none;
+  /* the remaining-time arc is white, not graphite: it is the one live thing
+   * on the card and grey read as a disabled control */
+  stroke: rgba(255, 255, 255, .88);
+  stroke-width: 1.7px;
+  stroke-linecap: round;
+}
+
+html[data-ui="glass"] #codes .entry .sector-num {
+  color: #e9eff6;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+
+/* ------------------------------------------------------------------ actions */
+html[data-ui="glass"] #codes .entry .pin,
+html[data-ui="glass"] #codes .entry .showqr {
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: transparent;
+  opacity: 0;
+  transition: opacity .16s ease-out, background .16s ease-out, transform .16s ease-out;
+}
+
+html[data-ui="glass"] #codes .entry .pin {
+  inset-inline-end: 8px;
+}
+
+html[data-ui="glass"] #codes .entry .showqr {
+  inset-inline-end: 38px;
+}
+
+html[data-ui="glass"] #codes .entry:hover .pin,
+html[data-ui="glass"] #codes .entry:hover .showqr,
+html[data-ui="glass"] #codes .entry:focus-within .pin,
+html[data-ui="glass"] #codes .entry:focus-within .showqr {
+  opacity: 1;
+}
+
+html[data-ui="glass"] #codes .entry .pin:hover,
+html[data-ui="glass"] #codes .entry .showqr:hover {
+  background: rgba(255, 255, 255, .07);
+  transform: translateY(-1px);
+}
+
+html[data-ui="glass"] #codes .entry .pin svg,
+html[data-ui="glass"] #codes .entry .showqr svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--slate);
+}
+
+html[data-ui="glass"] #codes .entry .pin:hover svg,
+html[data-ui="glass"] #codes .entry .showqr:hover svg {
+  fill: var(--ivory);
+}
+
+/* pinned cards keep the button on screen, amber */
+html[data-ui="glass"] #codes .pinnedEntry {
+  border-color: rgba(240, 162, 60, .22);
+}
+
+html[data-ui="glass"] #codes .pinnedEntry .pin {
+  opacity: 1;
+  background: rgba(240, 162, 60, .12);
+}
+
+html[data-ui="glass"] #codes .pinnedEntry .pin svg {
+  fill: var(--signal);
+}
+
+/* ------------------------------------------------------- detected account */
+/* #codes.filter keeps one card un-filtered: this is "the account this page is
+ * signing in", so it gets an amber edge instead of a left rail — a rail next
+ * to a rounded card reads as a rendering artefact. */
+html[data-ui="glass"] #codes.filter .entry:not([filtered]) {
+  border-color: var(--card-edge-active);
+  background: linear-gradient(172deg, rgba(45, 36, 24, .92), rgba(20, 24, 30, .94));
+  /* The amber "this is the account" marker is an inset shadow, not a 2px bar:
+   * an inset shadow is clipped by the border radius, so it bends around the
+   * card's corners the way a painted rail never does. */
+  box-shadow:
+    inset 3px 0 0 0 var(--signal),
+    inset 0 1px 0 rgba(255, 220, 170, .10),
+    0 1px 2px rgba(0, 0, 0, .45),
+    0 14px 30px -20px rgba(240, 162, 60, .45);
+}
+
+/* retire the old straight rail from css/glass.css */
+html[data-ui="glass"] #codes.filter .entry:not([filtered])::before {
+  content: none;
+  display: none;
+}
+
+
+html[data-ui="glass"] #codes.filter .entry:not([filtered]) .avatar {
+  border-color: rgba(240, 162, 60, .35);
+}
+
+html[data-ui="glass"] #codes.filter .entry:not([filtered]) .code {
+  color: #fff6e8;
+}
+
+html[data-ui="glass"] #codes.filter .entry:not([filtered]) .sector circle {
+  stroke: var(--signal);
+}
+
+html[data-ui="glass"] #codes.filter .entry:not([filtered]) .sector-num {
+  color: var(--signal);
+}
+
+/* expiring / timeout code */
+html[data-ui="glass"] #codes:not(.edit) .entry .code.timeout:not(.hotp) {
+  color: var(--signal);
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry:has(.code.timeout:not(.hotp)) {
+  border-color: rgba(240, 162, 60, .30);
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry:has(.code.timeout:not(.hotp)) .sector circle {
+  stroke: var(--signal);
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry:has(.code.timeout:not(.hotp)) .sector-num {
+  color: var(--signal);
+}
+
+/* ---------------------------------------------------------------- accent fixes */
+/* popup.css paints the header QR button with the old blue accent and marks it
+ * !important, so this has to be !important as well. */
+html[data-ui="glass"] #i-qr {
+  background: rgba(240, 162, 60, .13) !important;
+  box-shadow: none !important;
+}
+
+html[data-ui="glass"] #i-qr svg {
+  fill: #ffd9a3 !important;
+}
+
+html[data-ui="glass"] #i-qr:hover {
+  background: rgba(240, 162, 60, .24) !important;
+}
+
+/* ---------------------------------------------------------------- tab bar */
+/* The passkey bar was a blue/purple pill row sitting on an amber page. Fold it
+ * into one segmented control: a recessed track, one raised segment. */
+html[data-ui="glass"] #codes > #passkey-section:first-child {
+  margin: 10px 10px 2px;
+  padding: 0;
+  border: 0;
+}
+
+html[data-ui="glass"] .pk-tabs {
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: rgba(8, 12, 17, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+
+html[data-ui="glass"] .pk-tab {
+  flex: 1 1 auto;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--slate);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  box-shadow: none;
+  backdrop-filter: none;
+  transition: background .16s ease-out, color .16s ease-out, box-shadow .16s ease-out;
+}
+
+html[data-ui="glass"] .pk-tab:hover:not(.pk-tab-active) {
+  color: var(--ivory);
+  background: rgba(255, 255, 255, .05);
+  transform: none;
+}
+
+html[data-ui="glass"] .pk-tab-active {
+  background: rgba(240, 162, 60, .10) !important;
+  color: #ffe9c7 !important;
+  box-shadow: inset 0 0 0 1px rgba(240, 162, 60, .18) !important;
+}
+
+html[data-ui="glass"] .pk-tab:focus-visible {
+  outline: 2px solid var(--signal) !important;
+  outline-offset: 1px !important;
+}
+
+html[data-ui="glass"] .pk-tab .passkey-count {
+  min-width: 18px;
+  margin-inline-start: 5px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(233, 239, 246, .10);
+  color: var(--slate);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 16px;
+  box-shadow: none;
+}
+
+html[data-ui="glass"] .pk-tab-active .passkey-count,
+html[data-ui="glass"] .pk-tab:not(.pk-tab-active) .passkey-count {
+  background: rgba(240, 162, 60, .14);
+  color: #ffd9a3;
+  box-shadow: none;
+}
+
+html[data-ui="glass"] .pk-gear {
+  width: 30px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--slate);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+html[data-ui="glass"] .pk-gear:hover,
+html[data-ui="glass"] .pk-gear.pk-gear-on {
+  color: var(--signal);
+  border: 0;
+  background: rgba(240, 162, 60, .12);
+  box-shadow: none;
+  transform: none;
+}
+
+html[data-ui="glass"] .pk-gear:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+
+/* ---------------------------------------------------------------- search */
+html[data-ui="glass"] #search {
+  height: 40px;
+  margin: 8px 10px 6px;
+  padding: 0 12px 0 33px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(10, 15, 21, .72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .03);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+
+html[dir="rtl"][data-ui="glass"] #search {
+  padding: 0 33px 0 12px;
+}
+
+html[data-ui="glass"] #search::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 11px;
+  width: 14px;
+  height: 14px;
+  translate: 0 -50%;
+  opacity: .55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e9ba8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4.2-4.2'/%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+html[data-ui="glass"] #search:hover {
+  background: rgba(13, 19, 26, .82);
+}
+
+html[data-ui="glass"] #search:focus-within {
+  border-color: var(--signal-dim);
+  background: rgba(13, 19, 26, .9);
+  box-shadow: 0 0 0 3px var(--signal-soft), inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+
+html[data-ui="glass"] #search input {
+  font-size: 12.5px;
+  letter-spacing: .005em;
+}
+
+/* ---------------------------------------------------------------- filter strip */
+html[data-ui="glass"] #filter {
+  min-height: 30px;
+  margin: 0 10px 6px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  backdrop-filter: none;
+}
+
+html[data-ui="glass"] #filter:hover {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, .03);
+  color: var(--ivory);
+}
+
+html[data-ui="glass"] #codes #filter.authgt-on {
+  border-color: rgba(240, 162, 60, .18);
+  border-radius: 11px;
+  background: rgba(240, 162, 60, .05);
+}
+
+/* ---------------------------------------------------------------- header */
+html[data-ui="glass"] .header {
+  height: 54px;
+  padding: 6px 10px;
+  background: linear-gradient(to bottom, rgba(11, 17, 23, .96), rgba(11, 17, 23, .62));
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-ui="glass"] .header > span {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+/* ---------------------------------------------------------------- menus/cards */
+html[data-ui="glass"] #menu .menuList,
+html[data-ui="glass"] .message-box,
+html[data-ui="glass"] .success-card {
+  border-radius: var(--card-radius);
+}
+
+/* ---------------------------------------------------------------- contrast */
+@media (prefers-contrast: more) {
+  html[data-ui="glass"] {
+    --card-edge: rgba(233, 239, 246, .3);
+    --card-edge-hover: rgba(233, 239, 246, .45);
+  }
+
+  html[data-ui="glass"] #codes .entry,
+  html[data-ui="glass"] #codes.filter .entry:not([filtered]) {
+    background: #0b1119;
+  }
+}
+
+/* ---------------------------------------------------------------- dialogs */
+/* popup.css paints the dialog as a flat 280px block with a centred "Ok"
+ * button. Give it the same card anatomy as the entries: an icon, a tighter
+ * measure, and an amber primary action. */
+html[data-ui="glass"] .message-box {
+  width: 272px;
+  left: 24px;
+  padding: 22px 18px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(24, 33, 44, .99), rgba(15, 21, 29, .99));
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .05);
+  color: var(--ivory);
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1.6;
+  text-align: start;
+}
+
+html[data-ui="glass"] .message-box::before {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin: 0 0 12px;
+  border: 1px solid rgba(240, 162, 60, .22);
+  border-radius: 11px;
+  background: var(--mark) center / 18px no-repeat, rgba(240, 162, 60, .08);
+}
+
+html[data-ui="glass"] .message-box .message-text {
+  max-height: 260px;
+  color: var(--ivory);
+}
+
+html[data-ui="glass"] .message-box .buttons {
+  margin-top: 14px;
+  gap: 8px;
+}
+
+html[data-ui="glass"] .message-box .buttons .button-small {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+html[data-ui="glass"] .message-box .buttons .button-small:hover {
+  border-color: var(--signal-dim);
+  background: rgba(240, 162, 60, .08);
+  color: #fff4e2;
+}
+
+/* the confirmation's affirmative button sits last */
+html[data-ui="glass"] .message-box .buttons .button-small:last-child {
+  border-color: rgba(240, 162, 60, .3);
+  background: rgba(240, 162, 60, .14);
+  color: #ffe9c7;
+}
+
+html[data-ui="glass"] .message-box .buttons .button-small:last-child:hover {
+  background: rgba(240, 162, 60, .22);
+}
+
+/* the confirm/alert overlay: dim harder than popup.css does */
+html[data-ui="glass"] #overlay {
+  background: rgba(4, 7, 10, .66);
+  backdrop-filter: blur(3px) saturate(90%);
+}
+
+/* ---------------------------------------------------------------- toast */
+html[data-ui="glass"] #notification {
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  background: rgba(16, 23, 31, .97);
+  color: var(--ivory);
+  font-size: 12px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, .5);
+}
+
+/* Passkey rows reuse .entry. They follow the same anatomy as an OTP card —
+ * avatar, name, secondary line, and a bottom row that carries the relying
+ * party where a code would sit — so the two tabs have one rhythm and the same
+ * card height. The key glyph takes the countdown ring's slot. */
+html[data-ui="glass"] #codes .entry.passkey-entry {
+  grid-template-columns: 42px minmax(0, 1fr) 48px;
+  grid-template-areas:
+    "avatar issuer actions"
+    "avatar account actions"
+    ". code sector";
+  min-height: 110px;
+  padding: 14px 13px 13px;
+  align-content: center;
+}
+
+html[data-ui="glass"] #codes .entry.passkey-entry .avatar {
+  align-self: center;
+}
+
+html[data-ui="glass"] #codes .entry.passkey-entry .code.passkey-code {
+  display: block;
+  grid-area: code;
+  min-width: 0;
+  padding: 0;
+  /* The OTP value line is a monospace code because digits need it; a hostname
+   * does not, and Droid Sans Mono's letterforms read as a different typeface
+   * next to MiSans. Same slot, same weight, the UI face instead. */
+  color: #eef3f9;
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: .005em;
+  text-align: start;
+  /* popup.css upper-cases .code; a hostname reads better in its own case */
+  text-transform: none;
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: .95;
+}
+
+/* The right-hand slot is the type signal: a faint white arc + number means a
+ * time-based code, a filled steel badge with a key means a passkey. Same
+ * geometry, different object, so the two card kinds are told apart at a
+ * glance without a label. */
+html[data-ui="glass"] #codes .entry.passkey-entry .sector {
+  grid-area: sector;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  line-height: 0;
+  justify-self: end;
+  align-self: center;
+  border: 1px solid rgba(198, 214, 230, .34);
+  border-radius: 50%;
+  background:
+    radial-gradient(120% 120% at 32% 24%, rgba(214, 228, 242, .22), rgba(198, 214, 230, .07) 70%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
+  color: #eaf2fb;
+  opacity: 1;
+}
+
+/* absolute + inset/margin centres the glyph whatever passkey-ui.css does to
+ * the parent's content box (it was sitting 1px from the top-left corner) */
+html[data-ui="glass"] #codes .entry.passkey-entry .sector svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 30px;
+  height: 30px;
+}
+
+html[data-ui="glass"] #codes .entry.passkey-entry:hover .sector {
+  border-color: rgba(214, 228, 242, .6);
+  background:
+    radial-gradient(120% 120% at 32% 24%, rgba(224, 236, 248, .3), rgba(198, 214, 230, .12) 70%);
+  color: #ffffff;
+}
+
+/* the edit/delete cluster: keep it on the title line, tinted to the palette */
+html[data-ui="glass"] #codes .entry.passkey-entry .pk-ren,
+html[data-ui="glass"] #codes .entry.passkey-entry .pk-del {
+  top: 12px;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  opacity: 0;
+  transition: opacity .16s ease-out, background .16s ease-out, border-color .16s ease-out;
+}
+
+html[data-ui="glass"] #codes .entry.passkey-entry .pk-ren {
+  inset-inline-end: 38px;
+}
+
+html[data-ui="glass"] #codes .entry.passkey-entry .pk-del {
+  inset-inline-end: 8px;
+}
+
+html[data-ui="glass"] #codes .entry.passkey-entry:hover .pk-ren,
+html[data-ui="glass"] #codes .entry.passkey-entry:hover .pk-del,
+html[data-ui="glass"] #codes .entry.passkey-entry:focus-within .pk-ren,
+html[data-ui="glass"] #codes .entry.passkey-entry:focus-within .pk-del {
+  opacity: 1;
+}
+
+html[data-ui="glass"] #codes .entry.passkey-entry .pk-ren:hover {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, .07);
+}
+
+html[data-ui="glass"] #codes .entry.passkey-entry .pk-del:hover {
+  border-color: rgba(240, 90, 90, .35);
+  background: rgba(240, 90, 90, .12);
+}
+
+/* give the passkey list the same deck geometry as the TOTP list; the section
+ * itself already carries the 10px side inset, so the rows add none */
+html[data-ui="glass"] #passkey-section .passkey-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  padding: 4px 0 16px;
+}
+
+html[data-ui="glass"] #passkey-section .entry.passkey-entry {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------- passkey details */
+/* The detail panel was the last blue island in the popup: dashed separator,
+ * zebra rows and a blue mono value. It becomes a card of its own, sitting
+ * directly under the list. */
+html[data-ui="glass"] #passkey-section .pk-edit {
+  margin: 12px 0 6px;
+  padding: 12px 12px 11px;
+  border: 1px solid var(--card-edge);
+  border-radius: var(--card-radius);
+  background: linear-gradient(172deg, var(--card-top), var(--card-bottom));
+  box-shadow: var(--card-shadow);
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 9px;
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-title::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+}
+
+html[data-ui="glass"] #passkey-section .pk-detail {
+  margin: 0;
+  padding: 0;
+  border-top: 0;
+  gap: 0;
+}
+
+html[data-ui="glass"] #passkey-section .pk-detail .f {
+  padding: 4px 6px;
+  border-radius: 7px;
+}
+
+html[data-ui="glass"] #passkey-section .pk-detail .f:nth-child(odd) {
+  background: transparent;
+}
+
+html[data-ui="glass"] #passkey-section .pk-detail .f:hover {
+  background: rgba(255, 255, 255, .045);
+}
+
+html[data-ui="glass"] #passkey-section .pk-detail .k {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+
+html[data-ui="glass"] #passkey-section .pk-detail .v {
+  color: #dde5ee;
+  font-size: 11px;
+  font-weight: 450;
+}
+
+html[data-ui="glass"] #passkey-section .pk-detail .v.mono {
+  color: #ffcf94;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-row input {
+  flex: 1 1 120px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: rgba(8, 12, 17, .7);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-row input:focus {
+  border-color: var(--signal-dim);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+  outline: 0;
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-row .pk-btn {
+  flex: 1 1 auto;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-row .pk-btn:hover {
+  border-color: var(--signal-dim);
+  background: rgba(240, 162, 60, .10);
+  color: #fff4e2;
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-row .pk-btn.pk-danger {
+  border-color: rgba(240, 90, 90, .28);
+  color: #ffb4b4;
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-row .pk-btn.pk-danger:hover {
+  border-color: rgba(240, 90, 90, .5);
+  background: rgba(240, 90, 90, .14);
+  color: #ffd0d0;
+}
+
+/* the row that owns the open detail panel */
+html[data-ui="glass"] #codes .entry.passkey-entry.passkey-selected {
+  border-color: rgba(240, 162, 60, .38) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 170, .08),
+    0 0 0 2px rgba(240, 162, 60, .16),
+    0 12px 26px -18px rgba(0, 0, 0, .9) !important;
+}
+
+/* ------------------------------------------------- in-place detail card */
+/* The detail/rename panel opens right below its own row inside .pk-row,
+ * pushing the rows below it down, and has a close (✕) button top-right. */
+html[data-ui="glass"] #passkey-section .pk-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-ui="glass"] #passkey-section .pk-row > .entry.passkey-entry {
+  margin: 0;
+}
+
+html[data-ui="glass"] #passkey-section .pk-expand {
+  position: relative;
+  margin: 0;
+  padding: 11px 11px 10px;
+  border: 1px solid rgba(240, 162, 60, .24);
+  border-radius: var(--card-radius);
+  background: linear-gradient(172deg, var(--card-top), var(--card-bottom));
+  box-shadow: var(--card-shadow);
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+html[data-ui="glass"] #passkey-section .pk-edit-head .pk-edit-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+html[data-ui="glass"] #passkey-section .pk-expand .pk-close {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: -3px -3px 0 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .04);
+  color: var(--slate);
+  font-family: inherit;
+  box-shadow: none;
+}
+
+html[data-ui="glass"] #passkey-section .pk-expand .pk-close:hover {
+  border-color: rgba(240, 90, 90, .5);
+  background: rgba(240, 90, 90, .14);
+  color: #ffd0d0;
+  transform: none;
+}
+
+html[data-ui="glass"] #passkey-section .pk-expand .pk-close:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+/* In rename mode the Save button sits beside the input; keep it compact. */
+html[data-ui="glass"] #passkey-section .pk-expand .pk-edit-row .pk-btn {
+  flex: 1 1 auto;
+}

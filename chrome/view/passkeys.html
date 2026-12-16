@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Keyora</title>
+<link rel="stylesheet" href="../css/passkey-window.css" />
+<link rel="stylesheet" href="../css/full-backup.css" />
+</head>
+<body class="pk-page">
+<div class="pk-wrap">
+  <div class="pk-top">
+    <div class="pk-logo">K</div>
+    <div style="flex:1;min-width:0">
+      <h1>Saved passkeys <span class="pk-count hidden" id="count">0</span></h1>
+      <p>Keys stored locally in this extension</p>
+    </div>
+    <button class="pk-gearbtn" id="gear" type="button" title="Passkey request settings" aria-label="Passkey request settings" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <div id="loading"><div class="pk-spinner"></div></div>
+
+  <div id="main" class="hidden">
+    <div id="locked" class="pk-warn hidden">Vault is locked by passphrase — names are visible, signing needs unlock.</div>
+    <div id="err" class="pk-err hidden"></div>
+
+    <div class="pk-card">
+      <div class="pk-prefs hidden" id="pk-prefs">
+        <div class="pk-prefs-title">Passkey request handling</div>
+        <label class="pk-prefs-row" for="pk-exclusive">
+          <input type="checkbox" id="pk-exclusive" />
+          <span class="pk-prefs-body">
+            <b>Exclusive — priority to Authenticator</b>
+            <small>Never send passkey requests automatically to the browser or other
+            passkey extensions. If no passkey matches, you get a one-time
+            “Continue in browser” choice instead.</small>
+          </span>
+        </label>
+        <div class="pk-prefs-state" id="pk-prefs-state"></div>
+      </div>
+
+      <input id="q" class="pk-search" type="search" placeholder="Search by site, name or username…" autocomplete="off" />
+
+      <div class="pk-backup">
+        <button class="pk-btn" id="bk-export" type="button">Back up…</button>
+        <button class="pk-btn" id="bk-import" type="button">Restore…</button>
+        <input type="file" id="bk-file" accept="application/json,.json" class="hidden" />
+        <span class="pk-backup-state" id="bk-state" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="list"></div>
+
+      <div class="pk-foot" style="margin-top:14px">
+        <a href="diag.html" id="diag-link">Diagnostics</a> — run this if passkeys or Google code detection misbehave, then send the report.
+      </div>
+    </div>
+  </div>
+</div>
+<script src="../dist/full-backup.js"></script>
+<script src="../dist/passkey-manage.js"></script>
+<script src="../dist/backup-all.js"></script>
+</body>
+</html>

@@ -1,0 +1,1204 @@
+/* Authenticator Passkeys — glass UI, modern redesign (v1.6.24).
+ * Covers ALL four passkey surfaces:
+ *   1. ceremony window   view/passkey.html    (body.pk-page)
+ *   2. manager page      view/passkeys.html   (body.pk-page)
+ *   3. popup Passkeys tab (popup.html)        (#passkey-section …)
+ *   4. inline autofill picker is styled inside dist/passkey-content.js
+ *
+ * HARD RULE: never touches TOTP entry/header/search styles — everything
+ * here is scoped under body.pk-page, #passkey-section, .passkey-*, .pk-*
+ * or .entry.passkey-entry (the row grid itself comes from popup.css and
+ * is intentionally reused, unchanged).
+ */
+
+/* ---------- design tokens ---------- */
+/* One dark surface system, one accent. Flat planes + hairlines instead of
+ * glass gradients: the older purple/glass look had three competing glows and
+ * read as decoration rather than interface. Geometry is deliberately
+ * untouched (radius/ease identical) so measured card heights stay stable. */
+:root {
+  --pk-b1: #4c8dff;
+  --pk-b2: #6ea8ff;
+  --pk-b3: #2f6fd0;
+  --pk-grad: linear-gradient(135deg, #5b97ff 0%, #4c8dff 100%);
+  --pk-grad-deep: linear-gradient(135deg, #4c8dff 0%, #2f6fd0 100%);
+  --pk-grad-soft: linear-gradient(135deg, rgba(76, 141, 255, .16), rgba(110, 168, 255, .08));
+  --pk-danger: #f0616d;
+  --pk-ok: #35c48a;
+  --pk-ink: #e6edf6;
+  --pk-ink2: #9aa7b8;
+  --pk-ink3: #6b7788;
+  --pk-line: #232b36;
+  /* A near-opaque card, not a frosted pane: the backdrop blur stays for the
+   * pages behind it, but the surface itself must read as one flat plane. */
+  --pk-glass: linear-gradient(180deg, #1a212a, #151a21);
+  --pk-glass-brd: #232b36;
+  --pk-shadow: 0 24px 56px -18px rgba(0, 0, 0, .72), 0 2px 8px rgba(0, 0, 0, .4);
+  --pk-shadow-sm: 0 10px 24px -10px rgba(0, 0, 0, .6);
+  --pk-glow: 0 10px 26px -8px rgba(76, 141, 255, .45);
+  --pk-radius: 18px;
+  --pk-radius-sm: 12px;
+  --pk-ease: cubic-bezier(.2, .7, .3, 1);
+  --pk-sheen: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, 0) 42%);
+  --pk-hover: #222a35;
+  --pk-fill: #1b222b;
+  --pk-accent: #4c8dff;
+  --pk-accent-ink: #ffffff;
+  --pk-accent-tint: rgba(76, 141, 255, .14);
+  --pk-accent-line: rgba(76, 141, 255, .45);
+  color-scheme: dark;
+}
+
+/* =========================================================
+ * 1+2. Standalone pages (ceremony window & manager)
+ * ========================================================= */
+body.pk-page {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "MiSans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--pk-ink);
+  background:
+    radial-gradient(900px 420px at 50% -10%, rgba(76, 141, 255, .10), transparent 62%),
+    #0f141b;
+  -webkit-font-smoothing: antialiased;
+  animation: pkPageIn .4s var(--pk-ease) both;
+}
+@keyframes pkPageIn { from { opacity: 0; } to { opacity: 1; } }
+/* Tokens are already dark; this only re-asserts the canvas so a light OS
+ * preference cannot flip the page behind an already-dark card. */
+@media (prefers-color-scheme: light) {
+  body.pk-page {
+    color: var(--pk-ink);
+    background:
+      radial-gradient(900px 420px at 50% -10%, rgba(76, 141, 255, .10), transparent 62%%),
+      #0f141b;
+  }
+}
+body.pk-page * { box-sizing: border-box; }
+body.pk-page ::selection { background: rgba(76, 141, 255, .3); }
+
+.pk-wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 40px; }
+.pk-wrap.narrow { max-width: 460px; }
+
+/* glass card with a top sheen + hairline gradient edge */
+.pk-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--pk-glass);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid var(--pk-glass-brd);
+  border-radius: var(--pk-radius);
+  box-shadow: var(--pk-shadow), inset 0 1px 0 rgba(255, 255, 255, .7);
+  padding: 24px 22px;
+  animation: pkRise .32s var(--pk-ease) both;
+}
+.pk-card::before {
+  content: "";
+  position: absolute; inset: 0 0 auto 0; height: 130px;
+  background: var(--pk-sheen);
+  pointer-events: none;
+}
+.pk-card::after {
+  content: "";
+  position: absolute; top: 0; left: 12%; right: 12%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95), transparent);
+  pointer-events: none;
+}
+@media all {
+  .pk-card { box-shadow: var(--pk-shadow), inset 0 1px 0 rgba(255, 255, 255, .06); }
+  .pk-card::after { background: linear-gradient(90deg, transparent, rgba(147, 197, 253, .4), transparent); }
+}
+@keyframes pkRise {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pk-card, .pk-item, .prow, .pk-confirm, body.pk-page { animation: none !important; transition: none !important; }
+}
+
+/* brand header */
+.pk-brand { display: flex; align-items: center; gap: 13px; margin-bottom: 12px; position: relative; }
+.pk-logo {
+  width: 46px; height: 46px; border-radius: 15px; flex: none;
+  display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 21px; letter-spacing: -.02em;
+  background: var(--pk-grad-deep);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .4),
+    inset 0 -8px 16px rgba(0, 0, 0, .12);
+}
+.pk-brand h1 {
+  font-size: 17.5px; margin: 0; letter-spacing: -.02em; font-weight: 800;
+  background: linear-gradient(90deg, var(--pk-ink) 20%, var(--pk-b1));
+  -webkit-background-clip: text; background-clip: text;
+}
+@supports not (-webkit-background-clip: text) { .pk-brand h1 { background: none; color: inherit; } }
+.pk-brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--pk-ink3); letter-spacing: .01em; }
+.pk-brand .spacer { flex: 1; }
+
+/* hero (ceremony) */
+.pk-hero { text-align: center; padding: 10px 4px 4px; position: relative; }
+.pk-keyicon {
+  position: relative;
+  width: 72px; height: 72px; margin: 6px auto 12px; border-radius: 24px;
+  display: grid; place-items: center;
+  background: var(--pk-grad);
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: var(--pk-glow), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+.pk-keyicon::before {
+  content: "";
+  position: absolute; inset: -7px; border-radius: 30px;
+  border: 1.5px solid rgba(76, 141, 255, .35);
+  animation: pkPulse 2.6s var(--pk-ease) infinite;
+}
+@keyframes pkPulse {
+  0% { opacity: .8; transform: scale(.96); }
+  70% { opacity: 0; transform: scale(1.12); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+.pk-keyicon svg { width: 36px; height: 36px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .25)); }
+.pk-hero h2 { font-size: 20px; margin: 4px 0 7px; letter-spacing: -.02em; font-weight: 800; }
+.pk-sub { font-size: 13.5px; color: var(--pk-ink2); margin: 0 0 16px; line-height: 1.65; }
+
+/* site chip with favicon */
+.pk-site {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255, 255, 255, .6);
+  border: 1px solid var(--pk-line);
+  border-radius: 15px; padding: 11px 13px; margin-bottom: 16px; font-size: 13px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+@media all { .pk-site { background: rgba(15, 20, 27, .65); box-shadow: none; } }
+.pk-site .dot {
+  width: 9px; height: 9px; border-radius: 50%; background: #22c55e; flex: none;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, .2);
+  animation: pkBlink 2.4s ease-in-out infinite;
+}
+@keyframes pkBlink { 50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, .08); } }
+.pk-site img.fav {
+  width: 22px; height: 22px; border-radius: 6px; flex: none;
+  background: rgba(255, 255, 255, .85); object-fit: contain;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .15);
+}
+.pk-site .host { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46%; letter-spacing: -.01em; }
+.pk-site .origin {
+  margin-left: auto; font-size: 11px; color: var(--pk-ink3);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* fields */
+.pk-label { display: block; font-size: 12px; font-weight: 800; margin: 13px 0 7px; color: var(--pk-ink2); letter-spacing: .05em; text-transform: uppercase; }
+.pk-input {
+  width: 100%; padding: 13px 14px; border-radius: var(--pk-radius-sm);
+  border: 1.5px solid var(--pk-line); font-size: 14.5px; color: inherit;
+  background: rgba(255, 255, 255, .8); outline: none;
+  transition: border-color .16s, box-shadow .16s, background .16s;
+  box-shadow: inset 0 1px 2px rgba(15, 20, 27, .04);
+}
+@media all { .pk-input { background: rgba(15, 20, 27, .7); } }
+.pk-input::placeholder { color: var(--pk-ink3); opacity: .7; }
+.pk-input:focus {
+  border-color: var(--pk-b1);
+  box-shadow: 0 0 0 4px rgba(76, 141, 255, .22);
+  background: rgba(255, 255, 255, .97);
+}
+@media all { .pk-input:focus { background: rgba(15, 20, 27, .95); } }
+
+/* credential list / pick cards */
+.pk-list {
+  display: flex; flex-direction: column; gap: 8px;
+  max-height: 252px; overflow: auto;
+  border: 1px solid var(--pk-line);
+  background: rgba(255, 255, 255, .42);
+  border-radius: 17px; padding: 8px; margin-bottom: 6px;
+  scrollbar-width: thin; scrollbar-color: rgba(76, 141, 255, .45) transparent;
+}
+.pk-list::-webkit-scrollbar { width: 8px; }
+.pk-list::-webkit-scrollbar-thumb { background: rgba(76, 141, 255, .4); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+@media all { .pk-list { background: rgba(15, 20, 27, .45); } }
+.pk-item {
+  display: flex; align-items: center; gap: 11px;
+  background: rgba(255, 255, 255, .85);
+  border: 1.5px solid rgba(148, 163, 184, .28);
+  border-radius: 14px; padding: 11px 12px; cursor: pointer;
+  transition: border-color .15s, box-shadow .18s, transform .16s var(--pk-ease), background .15s;
+  animation: pkItemIn .26s var(--pk-ease) both;
+}
+.pk-item:nth-child(1) { animation-delay: .02s; }
+.pk-item:nth-child(2) { animation-delay: .06s; }
+.pk-item:nth-child(3) { animation-delay: .1s; }
+.pk-item:nth-child(4) { animation-delay: .14s; }
+.pk-item:nth-child(n+5) { animation-delay: .16s; }
+@keyframes pkItemIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media all { .pk-item { background: rgba(26, 33, 42, .8); border-color: rgba(148, 163, 184, .25); } }
+.pk-item:hover, .pk-item:focus {
+  border-color: var(--pk-b1);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .16);
+  outline: none; transform: translateY(-2px);
+}
+.pk-item.sel {
+  border-color: transparent;
+  background: linear-gradient(120deg, rgba(76, 141, 255, .16), rgba(110, 168, 255, .12)),
+    rgba(255, 255, 255, .9);
+  box-shadow: 0 0 0 3px rgba(76, 141, 255, .35), 0 8px 20px rgba(0, 0, 0, .16);
+}
+@media all {
+  .pk-item.sel { background: linear-gradient(120deg, rgba(76, 141, 255, .28), rgba(110, 168, 255, .18)), rgba(26, 33, 42, .9); }
+}
+.pk-item .av {
+  width: 36px; height: 36px; border-radius: 12px; flex: none;
+  display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px;
+  background: var(--pk-grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 4px 10px rgba(76, 141, 255, .3);
+}
+.pk-item .meta { min-width: 0; flex: 1; }
+.pk-item .t { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
+.pk-item .u { font-size: 12px; color: var(--pk-ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* empty state (no keys for this site) */
+.pk-empty {
+  text-align: center; padding: 30px 16px 22px;
+  border: 1.5px dashed rgba(76, 141, 255, .5);
+  border-radius: 18px;
+  background:
+    radial-gradient(140px 80px at 50% 18%, rgba(76, 141, 255, .16), transparent 70%),
+    linear-gradient(160deg, rgba(76, 141, 255, .07), rgba(110, 168, 255, .06));
+  animation: pkRise .26s var(--pk-ease) both;
+}
+.pk-empty .ico {
+  width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 19px;
+  display: grid; place-items: center;
+  background: var(--pk-grad); color: #fff;
+  box-shadow: var(--pk-glow), inset 0 1px 0 rgba(255, 255, 255, .4);
+  transform: rotate(-6deg);
+}
+.pk-empty .ico svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pk-empty b { display: block; font-size: 15px; margin-bottom: 6px; letter-spacing: -.01em; }
+.pk-empty p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--pk-ink2); }
+
+/* buttons */
+.pk-btns { display: flex; flex-direction: column; gap: 9px; margin-top: 18px; }
+.pk-btn {
+  position: relative;
+  border-radius: 15px; padding: 14px 18px;
+  font-size: 14.5px; font-weight: 700; cursor: pointer;
+  border: 1.5px solid var(--pk-line);
+  background: rgba(255, 255, 255, .82); color: var(--pk-ink);
+  transition: all .16s var(--pk-ease); font-family: inherit;
+  letter-spacing: -.01em;
+}
+@media all { .pk-btn { background: rgba(26, 33, 42, .88); } }
+.pk-btn:focus-visible { outline: 3px solid rgba(76, 141, 255, .55); outline-offset: 2px; }
+.pk-btn:active { transform: translateY(1px) scale(.99); }
+body.pk-page .pk-btn.primary {
+  background: var(--pk-grad); border-color: transparent; color: #fff;
+  box-shadow: var(--pk-glow), inset 0 1px 0 rgba(255, 255, 255, .35);
+  letter-spacing: .01em;
+  overflow: hidden;
+}
+body.pk-page .pk-btn.primary::after {
+  content: "";
+  position: absolute; inset: 0 0 auto 0; height: 50%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent);
+  pointer-events: none; border-radius: 15px 15px 0 0;
+}
+body.pk-page .pk-btn.primary:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 16px 34px rgba(76, 141, 255, .48); }
+body.pk-page .pk-btn.primary:active { transform: none; }
+body.pk-page .pk-btn.primary:disabled { opacity: .5; cursor: default; transform: none; filter: none; box-shadow: none; }
+body.pk-page .pk-btn.primary:disabled::after { display: none; }
+body.pk-page .pk-btn.secondary {
+  background: linear-gradient(180deg, rgba(76, 141, 255, .12), rgba(76, 141, 255, .06));
+  border-color: rgba(76, 141, 255, .5);
+  color: var(--pk-b1);
+}
+body.pk-page .pk-btn.secondary:hover { background: rgba(76, 141, 255, .18); border-color: var(--pk-b1); transform: translateY(-1px); }
+@media all {
+  body.pk-page .pk-btn.secondary { background: rgba(76, 141, 255, .2); color: #a8c4ff; }
+}
+body.pk-page .pk-btn.promote {
+  background: var(--pk-grad); border-color: transparent; color: #fff;
+  box-shadow: var(--pk-glow);
+}
+body.pk-page .pk-btn.promote:hover { filter: brightness(1.07); transform: translateY(-2px); }
+body.pk-page .pk-btn.ghost { background: transparent; }
+body.pk-page .pk-btn.ghost:hover { border-color: var(--pk-b1); color: var(--pk-b1); background: rgba(76, 141, 255, .07); }
+body.pk-page .pk-btn.link {
+  border: none; background: none; color: var(--pk-ink3);
+  font-weight: 600; font-size: 12.5px; padding: 8px;
+}
+body.pk-page .pk-btn.link:hover { color: var(--pk-danger); }
+body.pk-page .pk-btn.danger:hover { border-color: var(--pk-danger); color: var(--pk-danger); }
+body.pk-page .pk-btn:disabled { opacity: .5; cursor: default; }
+
+/* notices */
+.pk-err {
+  background: rgba(220, 38, 38, .1); border: 1px solid rgba(220, 38, 38, .45);
+  color: #b91c1c; font-size: 13px; border-radius: 14px; padding: 11px 13px; margin-top: 14px;
+  font-weight: 600;
+  animation: pkShake .3s var(--pk-ease);
+}
+@keyframes pkShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+.pk-warn {
+  background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .45);
+  color: #92400e; font-size: 13px; border-radius: 14px; padding: 11px 13px; margin-top: 14px;
+  font-weight: 600;
+}
+@media all {
+  .pk-err { color: #fca5a5; }
+  .pk-warn { color: #fcd34d; }
+}
+.pk-foot {
+  text-align: center; font-size: 11.5px; color: var(--pk-ink3); margin-top: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.pk-foot::before, .pk-foot::after {
+  content: ""; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--pk-line), transparent);
+}
+
+.pk-spinner {
+  width: 44px; height: 44px; margin: 44px auto; border-radius: 50%;
+  border: 4px solid rgba(76, 141, 255, .16); border-top-color: var(--pk-b1);
+  border-right-color: var(--pk-b2);
+  animation: pkSpin .85s linear infinite;
+}
+@keyframes pkSpin { to { transform: rotate(360deg); } }
+.hidden { display: none !important; }
+
+/* embedded confirm (in-page iframe, embed=1): the overlay wrapper owns the
+ * backdrop and outer shadow — keep only the floating glass card. */
+body.pk-page.embed, html.embed body.pk-page { background: transparent !important; min-height: 0; animation: none; }
+body.pk-page.embed .pk-wrap { padding: 14px; }
+body.pk-page.embed .pk-card { box-shadow: none; }
+@media all { body.pk-page.embed .pk-card { box-shadow: none; } }
+
+/* manager page */
+.pk-top { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
+.pk-top h1 {
+  font-size: 19px; margin: 0; letter-spacing: -.02em; font-weight: 800;
+  display: flex; align-items: center; gap: 9px;
+}
+.pk-top p { margin: 3px 0 0; font-size: 12.5px; color: var(--pk-ink3); }
+.pk-count {
+  display: inline-block; min-width: 26px; text-align: center;
+  font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 3px 10px;
+  background: var(--pk-grad); color: #fff;
+  box-shadow: 0 6px 16px rgba(76, 141, 255, .4), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.pk-search {
+  width: 100%; padding: 13px 14px 13px 42px; border-radius: 15px;
+  border: 1.5px solid var(--pk-line); font-size: 14.5px; color: inherit;
+  background: rgba(255, 255, 255, .8) url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E") no-repeat 14px center;
+  outline: none; transition: border-color .16s, box-shadow .16s, background-color .16s;
+  margin-bottom: 12px;
+}
+@media all { .pk-search { background-color: rgba(15, 20, 27, .7); } }
+.pk-search::placeholder { color: var(--pk-ink3); opacity: .75; }
+.pk-search:focus {
+  border-color: var(--pk-b1);
+  box-shadow: 0 0 0 4px rgba(76, 141, 255, .22);
+  background-color: rgba(255, 255, 255, .97);
+}
+@media all { .pk-search:focus { background-color: rgba(15, 20, 27, .95); } }
+
+/* manager rows */
+.prow {
+  position: relative;
+  min-height: 80px; /* keeps bottom content clear of the corner buttons */
+  flex-wrap: wrap;  /* detail view wraps to its own full-width line */
+  display: flex; gap: 12px; align-items: center;
+  background: rgba(255, 255, 255, .78);
+  border: 1.5px solid rgba(148, 163, 184, .3);
+  border-radius: 18px; padding: 13px 14px; margin-bottom: 11px;
+  transition: transform .16s var(--pk-ease), box-shadow .18s, border-color .16s;
+  animation: pkRise .3s var(--pk-ease) both;
+  overflow: hidden;
+}
+.prow:nth-child(1) { animation-delay: .02s; }
+.prow:nth-child(2) { animation-delay: .06s; }
+.prow:nth-child(3) { animation-delay: .1s; }
+.prow:nth-child(4) { animation-delay: .14s; }
+.prow:nth-child(5) { animation-delay: .18s; }
+.prow:nth-child(n+6) { animation-delay: .2s; }
+@media all { .prow { background: rgba(26, 33, 42, .8); border-color: rgba(148, 163, 184, .26); } }
+.prow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .16);
+  border-color: rgba(76, 141, 255, .55);
+}
+.prow::after {
+  content: "";
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(120deg, rgba(76, 141, 255, .07), transparent 40%);
+  opacity: 0; transition: opacity .2s;
+}
+.prow:hover::after { opacity: 1; }
+.prow .av {
+  width: 44px; height: 44px; border-radius: 14px; flex: none;
+  display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px;
+  background: var(--pk-grad);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 6px 16px rgba(76, 141, 255, .35);
+}
+.prow .info { flex: 1; min-width: 0; padding-right: 64px; /* corner [edit][del] cluster */ position: relative; z-index: 1; }
+.prow .t { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.015em; }
+.prow .s { font-size: 12.5px; color: var(--pk-ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+.prow .d { font-size: 11px; color: var(--pk-ink3); margin-top: 3px; opacity: .85; }
+.prow { cursor: pointer; }
+
+/* corner buttons — [✎ edit] [🗑 delete] top-right of every passkey card
+ * (manager .prow and popup-tab .entry.passkey-entry) */
+.pk-del, .pk-ren {
+  position: absolute; top: 7px; z-index: 2;
+  width: 28px; height: 28px; padding: 0;
+  border-radius: 10px; display: grid; place-items: center;
+  cursor: pointer;
+  border: 1.5px solid rgba(148, 163, 184, .45);
+  background: rgba(255, 255, 255, .92);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background .14s var(--pk-ease), color .14s, border-color .14s, box-shadow .16s, transform .14s;
+  box-shadow: 0 2px 8px rgba(15, 20, 27, .08);
+}
+.pk-del { right: 7px; color: var(--pk-danger); border-color: rgba(220, 38, 38, .4); }
+.pk-ren { right: 42px; color: var(--pk-b1); border-color: rgba(76, 141, 255, .4); }
+@media all {
+  .pk-del, .pk-ren { background: rgba(15, 20, 27, .9); }
+  .pk-ren { border-color: rgba(76, 141, 255, .5); color: #a8c4ff; }
+}
+.pk-del:hover {
+  background: var(--pk-danger); color: #fff; border-color: var(--pk-danger);
+  box-shadow: 0 6px 16px rgba(220, 38, 38, .45); transform: scale(1.08) rotate(3deg);
+}
+.pk-ren:hover {
+  background: var(--pk-b1); color: #fff; border-color: var(--pk-b1);
+  box-shadow: 0 6px 16px rgba(76, 141, 255, .45); transform: scale(1.08);
+}
+.pk-del:focus-visible, .pk-ren:focus-visible { outline: 3px solid rgba(76, 141, 255, .55); outline-offset: 1px; }
+.pk-del:disabled, .pk-ren:disabled { opacity: .5; cursor: default; transform: none; box-shadow: none; }
+
+/* gear button (manager header) */
+.pk-gearbtn {
+  width: 40px; height: 40px; border-radius: 14px; flex: none; cursor: pointer;
+  display: grid; place-items: center; color: var(--pk-ink2);
+  background: rgba(255, 255, 255, .75); border: 1.5px solid var(--pk-line);
+  transition: all .18s var(--pk-ease);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+@media all { .pk-gearbtn { background: rgba(26, 33, 42, .85); } }
+.pk-gearbtn:hover, .pk-gearbtn.on {
+  color: var(--pk-b1); border-color: var(--pk-b1);
+  transform: rotate(60deg);
+  box-shadow: 0 6px 18px rgba(76, 141, 255, .3);
+}
+.pk-gearbtn:focus-visible { outline: 3px solid rgba(76, 141, 255, .5); }
+
+/* preferences panel (shared: manager + popup tab) */
+.pk-prefs {
+  border: 1.5px solid rgba(76, 141, 255, .4);
+  background:
+    radial-gradient(220px 80px at 0% 0%, rgba(76, 141, 255, .14), transparent 70%),
+    linear-gradient(160deg, rgba(76, 141, 255, .1), rgba(110, 168, 255, .08));
+  border-radius: 17px; padding: 14px 15px; margin: 0 0 11px;
+  animation: pkRise .22s var(--pk-ease) both;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.pk-prefs-title {
+  font-size: 13px; font-weight: 800; margin-bottom: 10px; letter-spacing: .02em;
+  display: flex; align-items: center; gap: 7px;
+}
+.pk-prefs-title::before {
+  content: ""; width: 8px; height: 8px; border-radius: 3px;
+  background: var(--pk-grad); box-shadow: 0 0 8px rgba(76, 141, 255, .6);
+  transform: rotate(45deg);
+}
+.pk-prefs-row { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.pk-prefs-row input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none; margin: 1px 0 0;
+  width: 42px; height: 24px; border-radius: 999px; flex: none; cursor: pointer;
+  background: rgba(100, 116, 139, .45); position: relative; transition: background .2s;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .18);
+}
+.pk-prefs-row input[type="checkbox"]::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: transform .2s var(--pk-ease);
+}
+.pk-prefs-row input[type="checkbox"]:checked { background: var(--pk-grad); }
+.pk-prefs-row input[type="checkbox"]:checked::after { transform: translateX(18px); }
+.pk-prefs-row input[type="checkbox"]:focus-visible { outline: 3px solid rgba(76, 141, 255, .55); outline-offset: 2px; }
+.pk-prefs-body { min-width: 0; }
+.pk-prefs-body b { display: block; font-size: 13px; margin-bottom: 3px; letter-spacing: -.01em; }
+.pk-prefs-body small { display: block; font-size: 11.5px; line-height: 1.6; color: var(--pk-ink2); font-weight: 400; }
+.pk-prefs-state { font-size: 11.5px; font-weight: 800; color: var(--pk-ok); min-height: 15px; margin-top: 8px; letter-spacing: .02em; }
+.pk-prefs-state.bad { color: var(--pk-danger); }
+
+/* =========================================================
+ * 3. Popup Passkeys tab (popup.html — scoped, TOTP untouched)
+ * ========================================================= */
+#passkey-section {
+  margin: 12px 8px 8px 10px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(148, 163, 184, .55);
+}
+/* when docked at the top of #codes (above the TOTP entries) there is no
+ * preceding sibling to separate from — drop the divider and tighten space */
+#codes > #passkey-section:first-child {
+  border-top: none;
+  margin-top: 2px;
+  padding-top: 4px;
+}
+#passkey-section { border-top-color: rgba(148, 163, 184, .35); }
+.theme-accessibility #passkey-section { border-top-color: white; }
+
+.pk-tabs { display: flex; gap: 6px; margin: 0 0 9px; align-items: stretch; }
+.pk-tab {
+  position: relative;
+  flex: 1; border-radius: 14px; padding: 10px 10px;
+  font-size: 13px; font-weight: 800; cursor: pointer;
+  border: 1.5px solid rgba(148, 163, 184, .4);
+  background: rgba(255, 255, 255, .6);
+  color: #9aa7b8; margin: 0; width: auto; font-family: inherit;
+  transition: all .18s var(--pk-ease);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  letter-spacing: -.01em;
+}
+.pk-tab { background: rgba(15, 20, 27, .75); border-color: rgba(148, 163, 184, .3); color: #9aa7b8; }
+.theme-accessibility .pk-tab { background: black; border-color: white; color: white; }
+.pk-tab:hover:not(.pk-tab-active) { border-color: var(--pk-b1); color: var(--pk-b1); transform: translateY(-1px); }
+.pk-tab-active {
+  background: var(--pk-grad) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 10px 22px rgba(76, 141, 255, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+/* Deterministic focus ring. popup.css has `body :focus { outline: auto }`, and
+ * in Chrome the `auto` ring is painted white in the dark theme — a bright halo
+ * on whichever tab happens to hold focus when the popup opens, which is why the
+ * two tabs looked different (the one you clicked never showed it). Pin the ring
+ * to the popup's own focus token so it looks the same in every theme. */
+.pk-tab:focus-visible {
+  outline: 2px solid var(--touch-focus, #4c8dff) !important;
+  outline-offset: 2px !important;
+}
+
+.passkey-count {
+  display: inline-block; min-width: 20px; text-align: center;
+  font-size: 11px; font-weight: 800; border-radius: 999px;
+  padding: 1px 7px; margin-left: 4px;
+  background: rgba(255, 255, 255, .3); color: inherit;
+  transition: all .16s;
+}
+/* An empty badge is a 20px-wide, 4px-tall rounded bar sitting next to the
+ * label — it reads as a stray underline ("Passkeys ___"). The popup sets the
+ * count to '' before any passkey exists, so hide the element entirely. */
+.passkey-count:empty { display: none; }
+.pk-tab:not(.pk-tab-active) .passkey-count { background: rgba(76, 141, 255, .16); color: var(--pk-b1); box-shadow: 0 2px 8px rgba(76, 141, 255, .18); }
+.pk-tab:not(.pk-tab-active) .passkey-count { background: #2c2160; color: #a8c4ff; }
+.theme-accessibility .pk-tab:not(.pk-tab-active) .passkey-count { background: white; color: black; }
+.passkey-count:not(:empty) { animation: pkBadgePop .3s var(--pk-ease); }
+@keyframes pkBadgePop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* gear in the tab bar */
+.pk-gear {
+  flex: none; width: 36px; border-radius: 14px; cursor: pointer;
+  display: grid; place-items: center; padding: 0;
+  border: 1.5px solid rgba(148, 163, 184, .4);
+  background: rgba(255, 255, 255, .6); color: #6b7788;
+  transition: all .18s var(--pk-ease);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.pk-gear { background: rgba(15, 20, 27, .75); color: #9aa7b8; }
+.theme-accessibility .pk-gear { background: black; color: white; border-color: white; }
+.pk-gear:hover, .pk-gear.pk-gear-on {
+  color: var(--pk-b1); border-color: var(--pk-b1);
+  transform: rotate(90deg);
+  box-shadow: 0 6px 16px rgba(76, 141, 255, .3);
+}
+.pk-gear:focus-visible { outline: 3px solid rgba(76, 141, 255, .55); }
+
+/* permission banner removed (user request) — styles retired with it */
+
+.passkey-hint { margin: 8px 10px 2px 12px; font-size: 12px; color: #6b7788; }
+.passkey-hint { color: #9aa7b8; }
+.theme-accessibility .passkey-hint { color: white; }
+.passkey-rows { padding-bottom: 2px; }
+
+/* passkey rows reuse .entry grid from popup.css — color/typography only.
+ * The grid (size/arrangement) is TOTP's and must never change. */
+.entry.passkey-entry {
+  transition: box-shadow .16s, border-color .16s, transform .14s var(--pk-ease);
+}
+#passkey-section .entry.passkey-entry:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .14);
+  border-color: rgba(76, 141, 255, .5);
+}
+/* per-key gradient avatar (hue comes from --av-h, same as TOTP avatars,
+ * but the gradient treatment is scoped to passkey rows only) */
+#passkey-section .entry.passkey-entry .avatar {
+  background: linear-gradient(135deg,
+    hsl(var(--av-h, 215) 72% 56%),
+    hsl(calc(var(--av-h, 215) + 42) 78% 44%)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 10px hsla(var(--av-h, 215), 70%, 40%, .35) !important;
+  color: #fff !important;
+}
+.entry.passkey-entry .code.passkey-code {
+  font-size: 13px; letter-spacing: .04em; font-family: inherit;
+  color: var(--pk-b1); font-weight: 800; text-transform: uppercase;
+}
+.entry.passkey-entry .code.passkey-code { color: #a8c4ff; }
+.theme-accessibility .entry.passkey-entry .code.passkey-code { color: yellow; }
+.theme-simple .entry.passkey-entry .code.passkey-code,
+.theme-compact .entry.passkey-entry .code.passkey-code,
+.theme-flat .entry.passkey-entry .code.passkey-code { color: #4c8dff; }
+.entry.passkey-entry .sector.passkey-sector {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--pk-b1);
+}
+.entry.passkey-entry .sector.passkey-sector { color: #9aa7b8; }
+.theme-accessibility .entry.passkey-entry .sector.passkey-sector { color: white; }
+.entry.passkey-entry .sector.passkey-sector::before { display: none; }
+.entry.passkey-entry.passkey-selected {
+  border-color: var(--pk-b1) !important;
+  box-shadow: 0 0 0 3px rgba(76, 141, 255, .35), 0 8px 18px rgba(0, 0, 0, .14) !important;
+}
+
+/* hide Vue TOTP entries while the Passkeys tab is active (behavior, not look) */
+#codes.pk-show-passkeys > .under-header,
+#codes.pk-show-passkeys > div > .entry,
+#codes.pk-show-passkeys .no-entry { display: none !important; }
+
+/* The tab row must sit at exactly the same offset whether the TOTP list or the
+ * passkey list is showing. `#passkey-section` is inserted as the FIRST child of
+ * `#codes` (see mountSection), so `#codes > #passkey-section:first-child` above
+ * always matches and supplies `margin-top: 2px; padding-top: 4px`. This rule has
+ * the SAME specificity (2 ids + 1 class vs 2 ids + 1 pseudo-class), so source
+ * order decides — it used to zero both, which made the tab row jump 6px up
+ * when the user switched to the Passkeys tab. Keep these values in sync with
+ * the :first-child rule; do not "tidy" one of them. */
+#codes.pk-show-passkeys #passkey-section {
+  border-top: none;
+  margin-top: 2px;
+  padding-top: 4px;
+}
+
+/* corner cluster on popup rows (compact) */
+#passkey-section .entry.passkey-entry .pk-del,
+#passkey-section .entry.passkey-entry .pk-ren {
+  top: 4px; width: 23px; height: 23px; border-radius: 8px;
+}
+#passkey-section .entry.passkey-entry .pk-del { right: 4px; }
+#passkey-section .entry.passkey-entry .pk-ren { right: 31px; }
+#passkey-section .entry.passkey-entry .pk-del svg,
+#passkey-section .entry.passkey-entry .pk-ren svg { width: 12px; height: 12px; }
+/* The title used to carry `padding-right: 58px` to keep clear of the
+ * [edit][del] pair. That was written for the old 36px/1fr/36px grid, where
+ * the buttons were absolutely positioned over the title cell. The current
+ * grid is 56px/1fr/76px with a dedicated `actions` column that already holds
+ * them, so the padding was reserving the same space twice: the title cell is
+ * only ~94px wide, and 58px of it was empty — "google.com" rendered as "g…". */
+#passkey-section .entry.passkey-entry .issuer:not(.account) {
+  padding-right: 0;
+  letter-spacing: -.01em;
+}
+
+/* inline rename/delete panel */
+.pk-manager { margin-top: 8px; }
+
+/* In-place expansion: each passkey row lives in a .pk-row wrapper and its
+ * detail / rename card opens directly beneath that row (pushing the rows
+ * below it down) instead of at the end of the list. The opened card carries
+ * a close (✕) button in its top-right corner. */
+.pk-row { display: flex; flex-direction: column; }
+.pk-row > .entry.passkey-entry { margin-bottom: 0; }
+.pk-row:last-child > .entry.passkey-entry:last-child { margin-bottom: 10px; }
+.pk-expand { position: relative; margin: 6px 8px 0 10px; }
+.pk-row:last-child > .pk-expand { margin-bottom: 10px; }
+.pk-edit-head {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 9px;
+}
+.pk-edit-head .pk-edit-title {
+  flex: 1; min-width: 0; margin-bottom: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pk-close {
+  flex: none; width: 25px; height: 25px; padding: 0;
+  margin: -3px -3px 0 0;
+  display: grid; place-items: center; cursor: pointer;
+  border-radius: 9px; border: 1.5px solid rgba(148, 163, 184, .45);
+  background: rgba(26, 33, 42, .92); color: #cbd5e1;
+  font-family: inherit;
+  transition: background .14s var(--pk-ease), border-color .14s var(--pk-ease), color .14s var(--pk-ease), transform .14s var(--pk-ease);
+}
+.pk-close:hover {
+  border-color: #f87171; color: #fff; background: rgba(220, 38, 38, .2);
+  transform: translateY(-1px);
+}
+.pk-close:active { transform: none; }
+.pk-close:focus-visible { outline: 3px solid rgba(76, 141, 255, .55); outline-offset: 1px; }
+.pk-close svg { width: 11px; height: 11px; display: block; }
+.theme-accessibility .pk-close { background: black; color: white; border-color: white; }
+.pk-edit {
+  margin: 6px 0 4px; padding: 14px;
+  border-radius: 17px;
+  border: 1.5px solid rgba(76, 141, 255, .4);
+  background:
+    radial-gradient(240px 70px at 0% 0%, rgba(76, 141, 255, .16), transparent 70%),
+    linear-gradient(160deg, rgba(76, 141, 255, .1), rgba(110, 168, 255, .08));
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  animation: pkRise .22s var(--pk-ease) both;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .14);
+}
+.pk-edit {
+  background: linear-gradient(160deg, rgba(76, 141, 255, .2), rgba(15, 20, 27, .75));
+  border-color: rgba(77, 148, 224, .45);
+}
+.theme-accessibility .pk-edit { background: black; border-color: white; }
+.pk-edit-title {
+  font-size: 13px; font-weight: 800; margin-bottom: 10px; letter-spacing: .01em;
+  display: flex; align-items: center; gap: 7px;
+}
+.pk-edit-title::before {
+  content: ""; width: 8px; height: 8px; border-radius: 3px;
+  background: var(--pk-grad); transform: rotate(45deg);
+}
+.pk-edit-row { display: flex; gap: 7px; margin-bottom: 7px; }
+.pk-edit-row:last-child { margin-bottom: 0; }
+.pk-edit-row input {
+  flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px;
+  border: 1.5px solid rgba(148, 163, 184, .45); font-size: 13.5px;
+  background: rgba(255, 255, 255, .9); color: inherit; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.pk-edit-row input { background: rgba(15, 20, 27, .9); border-color: #3a2f6b; }
+.pk-edit-row input:focus { border-color: var(--pk-b1); box-shadow: 0 0 0 3px rgba(76, 141, 255, .25); }
+
+/* compact buttons inside the popup section */
+#passkey-section .pk-btn {
+  border-radius: 12px; padding: 9px 13px; font-size: 12.5px; font-weight: 800;
+  cursor: pointer; border: 1.5px solid rgba(148, 163, 184, .45);
+  background: rgba(255, 255, 255, .85); color: #e6edf6;
+  margin: 0; width: auto; white-space: nowrap; font-family: inherit;
+  transition: all .14s var(--pk-ease);
+}
+#passkey-section .pk-btn { background: rgba(26, 33, 42, .92); color: #e6edf6; border-color: #3a2f6b; }
+.theme-accessibility #passkey-section .pk-btn { background: black; color: white; border-color: white; }
+#passkey-section .pk-btn:hover { border-color: var(--pk-b1); color: var(--pk-b1); transform: translateY(-1px); }
+#passkey-section .pk-btn.pk-danger:hover { border-color: var(--pk-danger); color: var(--pk-danger); }
+#passkey-section .pk-btn:active { transform: none; }
+
+/* ---------- passkey detail view (Proton-style item inspection) ----------
+ * Click a card to see every stored field of THAT passkey inside the card
+ * itself (manager) or in the detail panel below the list (popup tab). */
+.pk-detail {
+  width: 100%;
+  margin-top: 11px; padding-top: 11px;
+  border-top: 1.5px dashed rgba(148, 163, 184, .5);
+  display: grid; gap: 3px;
+  animation: pkRise .22s var(--pk-ease) both;
+}
+@media all { .pk-detail { border-top-color: rgba(148, 163, 184, .32); } }
+.pk-detail .f {
+  display: flex; gap: 10px; align-items: baseline; font-size: 12.5px;
+  padding: 6px 9px; border-radius: 10px;
+  transition: background .13s;
+}
+.pk-detail .f:hover { background: rgba(76, 141, 255, .08); }
+@media all { .pk-detail .f:hover { background: rgba(76, 141, 255, .16); } }
+.pk-detail .f:nth-child(odd) { background: rgba(148, 163, 184, .08); }
+.pk-detail .k {
+  flex: none; width: 78px; color: var(--pk-ink3);
+  font-weight: 800; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em;
+}
+.pk-detail .v {
+  flex: 1; min-width: 0; font-weight: 700; color: var(--pk-ink);
+  word-break: break-word;
+}
+.pk-detail .v.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 11.5px; letter-spacing: .04em; font-weight: 700;
+  color: var(--pk-b1);
+}
+.pk-detail-acts { display: flex; gap: 7px; justify-content: flex-end; margin-top: 6px; }
+/* inline rename editor inside a manager card (corner ✎) */
+.pk-editor { display: flex; gap: 7px; margin-top: 10px; width: 100%; }
+.pk-editor input {
+  flex: 1; min-width: 0; padding: 11px 13px; border-radius: 13px;
+  border: 1.5px solid var(--pk-line); font-size: 14px; color: inherit;
+  background: rgba(255, 255, 255, .92); outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+@media all { .pk-editor input { background: rgba(15, 20, 27, .85); } }
+.pk-editor input:focus { border-color: var(--pk-b1); box-shadow: 0 0 0 4px rgba(76, 141, 255, .22); }
+.pk-editor .pk-btn { padding: 10px 15px; font-size: 13.5px; border-radius: 13px; }
+/* compact field list when shown in the popup's detail panel */
+#passkey-section .pk-detail { margin-top: 7px; padding-top: 8px; }
+#passkey-section .pk-detail .f { font-size: 12px; padding: 5px 8px; }
+#passkey-section .pk-detail .k { width: 68px; font-size: 10px; }
+
+/* ---------- in-card delete confirmation ----------
+ * Replaces the native confirm() dialog (browser-sized, out of place in the
+ * small popup/manager UI): a strip that covers exactly the card it belongs
+ * to — always proportionate to the window. */
+.pk-confirm {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 11px;
+  border-radius: inherit;
+  background:
+    radial-gradient(200px 60px at 0% 0%, rgba(220, 38, 38, .12), transparent 70%),
+    linear-gradient(160deg, rgba(255, 247, 247, .98), rgba(254, 238, 238, .96));
+  border: 1.5px solid rgba(220, 38, 38, .5);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 12px 30px rgba(220, 38, 38, .22);
+  animation: pkConfirmIn .2s var(--pk-ease) both;
+}
+@keyframes pkConfirmIn {
+  from { opacity: 0; transform: scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@media all {
+  .pk-confirm {
+    background:
+      radial-gradient(200px 60px at 0% 0%, rgba(220, 38, 38, .2), transparent 70%),
+      linear-gradient(160deg, rgba(64, 18, 26, .97), rgba(40, 12, 18, .95));
+    border-color: rgba(248, 113, 113, .5);
+  }
+}
+.pk-confirm .msg {
+  flex: 1; min-width: 0;
+  font-size: 12.5px; font-weight: 800; color: #b91c1c;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+@media all { .pk-confirm .msg { color: #fca5a5; } }
+.pk-cbtn {
+  flex: none; border-radius: 11px; padding: 7px 13px;
+  font-size: 12.5px; font-weight: 800; cursor: pointer;
+  border: 1.5px solid transparent; font-family: inherit;
+  transition: all .14s var(--pk-ease);
+}
+.pk-cbtn:focus-visible { outline: 3px solid rgba(220, 38, 38, .5); outline-offset: 1px; }
+.pk-cbtn:active { transform: translateY(1px) scale(.98); }
+.pk-cyes {
+  background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff;
+  box-shadow: 0 6px 16px rgba(220, 38, 38, .45), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.pk-cyes:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.pk-cyes:disabled { opacity: .55; cursor: default; transform: none; }
+.pk-cno {
+  background: rgba(255, 255, 255, .9); color: #9aa7b8;
+  border-color: rgba(148, 163, 184, .55);
+}
+.pk-cno:hover { border-color: #9aa7b8; color: #e6edf6; background: #fff; }
+@media all {
+  .pk-cno { background: rgba(26, 33, 42, .92); color: #cbd5e1; border-color: #47555f; }
+  .pk-cno:hover { color: #fff; border-color: #6b7788; }
+}
+/* compact variant for the small browser-action popup rows */
+#passkey-section .pk-confirm { padding: 6px 8px; gap: 7px; }
+#passkey-section .pk-confirm .msg { font-size: 11.5px; }
+#passkey-section .pk-cbtn { padding: 5px 10px; font-size: 11.5px; border-radius: 9px; }
+
+/* manager empty list illustration */
+.pk-empty-list { text-align: center; padding: 40px 14px; color: var(--pk-ink2); font-size: 13.5px; line-height: 1.75; }
+.pk-empty-list b { color: var(--pk-ink); }
+.pk-empty-list svg { stroke: var(--pk-b1); opacity: .8; filter: drop-shadow(0 6px 14px rgba(76, 141, 255, .35)); }
+
+/* passkey backup / restore row (view/passkeys.html) */
+.pk-backup {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 10px 0 4px;
+}
+.pk-backup .pk-btn { padding: 8px 13px; font-size: 12.5px; }
+.pk-backup-state { font-size: 12px; color: var(--pk-ink2); min-height: 1em; }
+.pk-backup-state.bad { color: var(--pk-danger); font-weight: 600; }
+@media all { .pk-backup-state { color: var(--pk-ink3); } }
+
+/* Backup / restore shares .pk-gear geometry, but a download glyph must not
+ * spin on hover the way the gear does. */
+.pk-backup-btn:hover,
+.pk-backup-btn:focus-visible {
+  color: var(--pk-b1);
+  border-color: var(--pk-b1);
+  transform: none;
+  box-shadow: 0 6px 16px rgba(76, 141, 255, .3);
+}
+.theme-accessibility .pk-backup-btn:hover,
+.theme-accessibility .pk-backup-btn:focus-visible {
+  color: black;
+  background: yellow;
+  border-color: black;
+  box-shadow: none;
+}
+
+/* The tab row now carries four items (two tabs + gear + backup). Keep the
+ * labels on one line and buy the space back from padding, not from legibility. */
+.pk-tabs { gap: 5px; }
+.pk-tab {
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 10px 6px;
+}
+.pk-tabs .pk-gear { width: 32px; }
+
+/* =========================================================================
+ * THEME TOKENS FOR THE POPUP  (1.6.31)
+ *
+ * The tokens above are only re-declared inside `body.pk-page` under
+ * `@media all` — that is right for the standalone
+ * ceremony/manager pages, which follow the OS. The POPUP does not: it follows
+ * the extension's own theme setting (`.theme-dark` on the root div).
+ *
+ * So when the extension was set to its dark theme on a machine whose OS was
+ * light, `--pk-ink` stayed #0f172a and every value in the passkey details
+ * panel was painted near-black on a dark card — visible in the user's
+ * screenshot as "DOMAIN google.com", "DEVICE Firefox 159.0" and
+ * "VERSION 1.6.30" being effectively unreadable, while only the blue
+ * monospace Key row survived.
+ *
+ * Re-declaring the tokens on the theme classes fixes every consumer at once
+ * (details, editor, empty state, hints) instead of patching each rule.
+ * ======================================================================= */
+/* popup surface tokens */
+{
+  --pk-ink: #e6edf6;
+  --pk-ink2: #9aa7b8;
+  --pk-ink3: #9aa7b8;
+  --pk-line: rgba(255, 255, 255, .12);
+  --pk-glass: linear-gradient(165deg, rgba(26, 33, 42, .96), rgba(0, 0, 0, .92));
+  --pk-glass-brd: rgba(255, 255, 255, .10);
+  --pk-sheen: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0) 42%);
+}
+/* the blue key/code tone needs to lift off a dark card too */
+#passkey-section .pk-detail .v.mono { color: #a8c4ff; }
+
+/* The accessibility theme is flat black/white/yellow on purpose, and
+ * `.theme-accessibility .pk-edit` is painted BLACK — so the token set has to
+ * be white ink, not black. (The old tokens left `--pk-ink: #0f172a`, which is
+ * why the details panel in this theme was black-on-black too.) */
+.theme-accessibility {
+  --pk-ink: #ffffff;
+  --pk-ink2: #ffffff;
+  --pk-ink3: #ffffff;
+  --pk-line: #ffffff;
+}
+.theme-accessibility #passkey-section .pk-detail .v.mono { color: #ffff00; }
+.theme-accessibility #passkey-section .pk-detail .f:nth-child(odd) { background: #1a1a1a; }
+.theme-accessibility #passkey-section .pk-detail .f:hover { background: #262626; }
+/* `.pk-edit` repaints its own background black but never its ink, so the
+ * panel title ("Google — details") inherited the theme's black text and
+ * vanished. Set the colour on the box so every inheriting child is covered. */
+.theme-accessibility .pk-edit { color: #ffffff; }
+
+/* ---------- details panel inside the 320px popup -------------------------
+ * The label column was a fixed 78px. "CREATED AT" needs ~72px at 10px/.07em,
+ * so it wrapped onto two lines, and the value column was left so narrow that
+ * a 29-character address broke mid-word ("…@gmail.c" / "om").
+ *
+ * The label now sizes to its own text (so the widest one, "CREATED AT", sets
+ * the column and nothing wraps) and the value takes the remainder. Measured
+ * in tests/preview/detail-fit-probe.html: the address needs 170px at 11px and
+ * gets ~180px, so it stays on one line. Stacking label over value also fixed
+ * the wrapping but cost 122px of height and pushed Rename/Delete/Close below
+ * the 600px fold — this keeps the whole panel visible.
+ * ----------------------------------------------------------------------- */
+#passkey-section .pk-detail .f {
+  gap: 8px;
+  padding: 4px 8px;
+}
+#passkey-section .pk-detail .k {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+  font-size: 9.5px;
+  letter-spacing: .04em;
+}
+#passkey-section .pk-detail .v {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* `.pk-empty` never declared its own ink, so it inherited whatever the host
+ * page had — black text on the dark card in the popup. */
+.pk-empty { color: var(--pk-ink); }
+
+/* ==========================================================================
+   EMBED FIT (1.6.33)
+
+   The in-page confirm panel is at most 640px tall but shrinks with the
+   viewport. The confirm card is ~604px tall at that width, so on a window
+   shorter than ~660px the last control slid below the fold with no way to
+   reach it — the panel looked complete but a button was dead. Let the panel
+   document scroll instead of hiding a control. Harmless when it fits.
+   (Deliberately NOT compacting the card: a shorter card leaves a transparent
+   gap inside the panel's own shadow, which looks broken.)
+   ========================================================================== */
+body.pk-page.embed { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+body.pk-page.embed::-webkit-scrollbar { width: 8px; }
+body.pk-page.embed::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, .5); border-radius: 999px;
+}
+
+/* =========================================================================
+ * PROTON PASS DESIGN PASS (1.6.35)  —  passkey surfaces
+ *
+ * The user: «نحوه پیشنهاد و صفحه پیشنهاد پس کی و کلید های totp خیلی زشت
+ * هستند» — "the suggestion flow, the passkey suggestion page and the TOTP
+ * keys are very ugly". Reference: Proton Pass 1.41.
+ *
+ * This block is ADDITIVE and only ever *removes* decoration. Nothing here
+ * re-declares a token: `.theme-accessibility` sets those by source order at
+ * the end of the theme section, and an equal-specificity override here would
+ * silently undo the flat black/white/yellow theme. So the rules below touch
+ * geometry, shadow weight and decoration only — never a colour token.
+ * ======================================================================= */
+
+/* --- brand header: 38px mark, solid ink title --------------------------- */
+.pk-brand { gap: 11px; margin-bottom: 14px; }
+.pk-logo {
+  width: 38px; height: 38px; border-radius: 12px; font-size: 17px;
+  /* the inset -8px dark band was what made the mark look like a 2014 app
+   * icon; a single soft cast shadow is enough */
+  box-shadow: 0 6px 16px -6px rgba(76, 141, 255, .55);
+}
+/* the title was gradient-filled text; Proton keeps headings solid */
+.pk-brand h1 {
+  font-size: 16px; font-weight: 700; letter-spacing: -.015em;
+  background: none; color: var(--pk-ink);
+}
+.pk-brand p { font-size: 12px; }
+
+/* --- hero: 52px mark, static halo -------------------------------------- */
+/* The 72px icon with a 2.6s scale-pulsing ring was the single loudest thing
+ * in a 400px panel. Keep a ring (it still says "this panel is waiting for
+ * you") but freeze it: motion in a permission prompt is noise. */
+.pk-hero { padding: 2px 4px 4px; }
+.pk-keyicon {
+  width: 52px; height: 52px; margin: 4px auto 10px; border-radius: 15px;
+  box-shadow: 0 10px 24px -10px rgba(76, 141, 255, .55),
+    inset 0 1px 0 rgba(255, 255, 255, .26);
+}
+.pk-keyicon::before {
+  inset: -5px; border-radius: 20px;
+  border: 1px solid rgba(76, 141, 255, .20);
+  animation: none; opacity: 1;
+}
+.pk-keyicon svg { width: 26px; height: 26px; stroke-width: 1.9; filter: none; }
+.pk-hero h2 { font-size: 17px; font-weight: 700; letter-spacing: -.015em; margin: 2px 0 6px; }
+.pk-sub { font-size: 12.5px; line-height: 1.6; margin-bottom: 14px; }
+
+/* --- site chip --------------------------------------------------------- */
+.pk-site {
+  border-radius: 12px; padding: 9px 11px; margin-bottom: 14px;
+  background: rgba(255, 255, 255, .72); box-shadow: none;
+}
+@media all { .pk-site { background: rgba(26, 33, 42, .72); } }
+/* a blinking green dot next to a hostname reads as an alarm; hold it still */
+.pk-site .dot { animation: none; box-shadow: 0 0 0 3px rgba(34, 197, 94, .16); }
+.pk-site img.fav { width: 20px; height: 20px; border-radius: 5px; }
+
+/* --- card & buttons ---------------------------------------------------- */
+.pk-card { padding: 20px 18px; }
+.pk-btn { border-radius: 12px; padding: 13px 16px; font-size: 13.5px; font-weight: 650; }
+/* the gloss overlay is the difference between "a button" and "a 2012 button" */
+body.pk-page .pk-btn.primary::after { display: none; }
+body.pk-page .pk-btn.primary {
+  box-shadow: 0 8px 20px -8px rgba(76, 141, 255, .6),
+    inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+body.pk-page .pk-btn.primary:hover {
+  box-shadow: 0 12px 26px -8px rgba(76, 141, 255, .66);
+}
+.pk-btns { gap: 8px; margin-top: 16px; }
+
+/* --- pick list --------------------------------------------------------- */
+.pk-list { border-radius: 14px; }
+.pk-item { border-radius: 12px; padding: 10px 11px; }
+.pk-item .av { width: 34px; height: 34px; border-radius: 10px; font-size: 14px; }
+.pk-item .t { font-size: 13.5px; font-weight: 650; }
+
+/* --- empty state: a soft panel, not a dashed placeholder ---------------- */
+.pk-empty {
+  border: 1px solid var(--pk-line);
+  border-radius: 14px; padding: 26px 16px 20px;
+  background: rgba(76, 141, 255, .05);
+}
+.pk-empty .ico {
+  width: 46px; height: 46px; border-radius: 14px; transform: none;
+  box-shadow: 0 8px 20px -8px rgba(76, 141, 255, .5);
+}
+.pk-empty .ico svg { width: 24px; height: 24px; }
+
+/* --- manager rows ------------------------------------------------------ */
+/* min-height stays 80px on purpose: it is what keeps the wrapped detail view
+ * clear of the corner [edit][delete] cluster. Only the skin changes. */
+.prow {
+  border-radius: 14px; padding: 12px 13px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+}
+.prow:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .28);
+}
+.prow .av {
+  width: 40px; height: 40px; border-radius: 12px; font-size: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28),
+    0 4px 12px -4px rgba(76, 141, 255, .4);
+}
+.prow .info { padding-right: 60px; }
+.prow .t { font-size: 13.5px; font-weight: 650; }
+.prow .s { font-size: 11.5px; }
+.prow .d { font-size: 10.5px; }
+.pk-search { border-radius: 12px; }
+.pk-top h1 { font-size: 17px; }
+
+/* Center the corner cluster. The base rule pins it at `top:7px`, which on an
+ * 80px row leaves the two chips floating beside the title with ~45px of dead
+ * space under them — that off-centre detail is most of why the list read as
+ * "unfinished". `transform` is set by the base rule's hover (scale) and
+ * disabled (none) states, so all three have to be restated here or the
+ * buttons jump out of alignment the moment you touch them. Manager only: the
+ * popup's 64px `.entry` rows are tuned separately and their corner buttons
+ * have to keep working under `.theme-dark` / `.theme-accessibility`. */
+.prow .pk-del, .prow .pk-ren { top: 50%; transform: translateY(-50%); }
+.prow .pk-del:hover { transform: translateY(-50%) scale(1.08) rotate(3deg); }
+.prow .pk-ren:hover { transform: translateY(-50%) scale(1.08); }
+.prow .pk-del:disabled, .prow .pk-ren:disabled { transform: translateY(-50%); }
+
+/* Backup / restore were two 12.5px/700 chips fighting for attention at the top
+ * of the list. Secondary weight, and only the primary of the pair is tinted. */
+.pk-backup { gap: 8px; margin: 10px 0 8px; }
+.pk-backup .pk-btn {
+  padding: 9px 14px; font-size: 12.5px; font-weight: 600; border-radius: 10px;
+}
+.pk-backup .pk-btn:first-child {
+  color: var(--pk-b1); border-color: rgba(76, 141, 255, .38);
+  background: rgba(76, 141, 255, .09);
+}
+.pk-backup .pk-btn:first-child:hover { background: rgba(76, 141, 255, .16); }
+
+/* --- inline editors / prefs -------------------------------------------- */
+.pk-edit, .pk-prefs { border-radius: 14px; }
+.pk-detail .f { border-radius: 8px; }
+
+/* ---------------------------------------------------------------------------
+   MiSans — the single UI face for the whole extension.
+   Bundled as WOFF2 (3.94 MB) from the supplied MiSans.ttf (7.51 MB, 29k
+   glyphs, Medium). Declared 100..900 so one file serves every weight; the
+   browser synthesises bold where a heavier cut would be needed.
+   --------------------------------------------------------------------------- */
+@font-face {
+  font-family: "MiSans";
+  src: url("../fonts/MiSans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

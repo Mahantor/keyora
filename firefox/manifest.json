@@ -1,0 +1,134 @@
+{
+  "manifest_version": 3,
+  "name": "Keyora — Codes & Passkeys",
+  "short_name": "Keyora",
+  "version": "1.6.80",
+  "default_locale": "en",
+  "description": "One-time codes and passkeys in a single vault.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{dee91914-217a-4e88-92de-20b89c46648e}",
+      "strict_min_version": "126.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "images/icon16.png",
+    "48": "images/icon48.png",
+    "128": "images/icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "19": "images/icon19.png",
+      "38": "images/icon38.png"
+    },
+    "default_title": "Keyora",
+    "default_popup": "view/popup.html"
+  },
+  "background": {
+    "scripts": [
+      "background-guard.js",
+      "background-mshim.js",
+      "dist/passkey-crypto.js",
+      "dist/passkey-psl.js",
+      "dist/passkey-background.js",
+      "dist/google-totp-common.js",
+      "dist/google-totp-background.js",
+      "dist/background.js"
+    ]
+  },
+  "commands": {
+    "_execute_action": {},
+    "scan-qr": {
+      "description": "Scan a QR code"
+    },
+    "autofill": {
+      "description": "Autofill the matched code"
+    }
+  },
+  "options_ui": {
+    "page": "view/options.html",
+    "open_in_tab": false
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "alarms",
+    "scripting",
+    "publicSuffix"
+  ],
+  "optional_permissions": [
+    "clipboardWrite"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*",
+    "https://www.google.com/",
+    "https://accounts.google.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": [
+        "dist/google-totp-common.js",
+        "dist/google-totp-content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "exclude_matches": [
+        "https://pass.proton.me/*"
+      ],
+      "js": [
+        "webauthn.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ],
+      "js": [
+        "dist/passkey-content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "webauthn.js",
+        "view/passkey.html",
+        "fonts/MiSans.woff2"
+      ],
+      "matches": [
+        "https://*/*",
+        "http://*/*"
+      ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; img-src 'self' data: https://www.google.com/; style-src 'self' 'unsafe-inline'; connect-src https://www.google.com/; default-src 'none'"
+  }
+}

@@ -1,0 +1,801 @@
+/* Authenticator — "Glass Precision" UI layer (1.6.52).
+ *
+ * Loaded after css/popup.css and css/passkey-ui.css. Every rule is scoped to
+ * html[data-ui="glass"], which dist/ui-shell.js sets before paint, so the
+ * compiled Vue markup and the existing theme machinery stay untouched.
+ *
+ * Design notes:
+ *  - one signal colour (sodium amber) for the active account, countdown and
+ *    keyboard focus; everything else is graphite/ivory;
+ *  - continuous hairline rows instead of cards;
+ *  - glass is simulated inside the popup (which has no page behind it): a
+ *    deep surface, a faint noise layer, and translucent sticky bars that blur
+ *    the list while it scrolls underneath.
+ *  - RTL uses logical properties; the six-digit code stays LTR.
+ */
+
+html[data-ui="glass"] {
+  --g900: #070b10;
+  --g850: #0a0f15;
+  --g800: #0d141c;
+  --g700: #141d27;
+  --ivory: #e9eff6;
+  --ivory-strong: #f6f9fc;
+  --slate: #8e9ba8;
+  --faint: #5b6874;
+  --line: rgba(233, 239, 246, .10);
+  --line-strong: rgba(233, 239, 246, .16);
+  --signal: #f0a23c;
+  --signal-soft: rgba(240, 162, 60, .14);
+  --signal-dim: rgba(240, 162, 60, .35);
+  --font-ui: "MiSans", "Vazirmatn", "IRANSansX", "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "Droid Sans Mono", ui-monospace, "Cascadia Mono", "SF Mono", "Roboto Mono", Consolas, monospace;
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f0a23c' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath d='M12 2.7L19.5 7v10L12 21.3L4.5 17V7L12 2.7Z'/%3E%3Cpath d='M12 8.2v4.3'/%3E%3Ccircle cx='12' cy='15.8' r='1.2' fill='%23f0a23c' stroke='none'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------- canvas */
+html[data-ui="glass"].pk-boot,
+html[data-ui="glass"].pk-ready {
+  background: var(--g900);
+}
+
+html[data-ui="glass"] body {
+  width: 320px;
+  height: 600px;
+  overflow: hidden;
+  background:
+    radial-gradient(430px 250px at 12% 0%, rgba(150, 180, 210, .10), transparent 70%),
+    radial-gradient(320px 240px at 100% 100%, rgba(240, 162, 60, .045), transparent 70%),
+    var(--g900);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+
+html[data-ui="glass"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.42'/%3E%3C/svg%3E");
+}
+
+html[data-ui="glass"] #authenticator {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+}
+
+html[data-ui="glass"] #authenticator > div {
+  height: 100%;
+  background: transparent;
+  color: var(--ivory);
+}
+
+html[data-ui="glass"] ::selection {
+  background: var(--signal-soft);
+  color: var(--ivory-strong);
+}
+
+/* ---------------------------------------------------------------- header */
+html[data-ui="glass"] .header {
+  height: 56px;
+  padding: 6px 10px;
+  gap: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ivory);
+  background: linear-gradient(to bottom, rgba(13, 20, 28, .94), rgba(13, 20, 28, .70));
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+
+html[data-ui="glass"] .header > span {
+  gap: 8px;
+}
+
+html[data-ui="glass"] .header .brand-logo {
+  display: none;
+}
+
+html[data-ui="glass"] .header > span::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: var(--mark) center / contain no-repeat;
+}
+
+html[data-ui="glass"] .header .icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+html[data-ui="glass"] .header .icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+html[data-ui="glass"] .icon {
+  fill: var(--slate);
+}
+
+html[data-ui="glass"] .header .icon:hover {
+  background: rgba(255, 255, 255, .05);
+}
+
+html[data-ui="glass"] .header .icon:hover svg {
+  fill: var(--ivory);
+}
+
+html[data-ui="glass"] #i-plus:hover svg {
+  fill: var(--signal);
+}
+
+html[data-ui="glass"] .header .icon:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+
+/* ---------------------------------------------------------------- list shell */
+html[data-ui="glass"] #codes,
+html[data-ui="glass"] #codes:hover,
+html[data-ui="glass"] #codes.drag-active {
+  height: 544px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(233, 239, 246, .16) transparent;
+  scrollbar-gutter: stable;
+  overscroll-behavior-y: contain;
+  scroll-padding-top: 58px;
+  isolation: isolate;
+}
+
+/* The compiled DOM puts #filter before #search; show search first. */
+html[data-ui="glass"] #search {
+  order: 1;
+  flex: none;
+}
+
+html[data-ui="glass"] #filter {
+  order: 2;
+  flex: none;
+}
+
+html[data-ui="glass"] #codes > div:last-child {
+  order: 3;
+  flex: 0 0 auto;
+}
+
+html[data-ui="glass"] #codes::-webkit-scrollbar {
+  width: 8px;
+}
+
+html[data-ui="glass"] #codes::-webkit-scrollbar-thumb {
+  background: rgba(233, 239, 246, .14);
+  border-radius: 99px;
+}
+
+html[data-ui="glass"] #codes::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- search */
+html[data-ui="glass"] #search {
+  display: block !important;
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+  height: 44px;
+  margin: 8px 10px 6px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(13, 20, 28, .76);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+  backdrop-filter: blur(18px) saturate(120%);
+  cursor: text;
+}
+
+html[data-ui="glass"] #search:hover {
+  background: rgba(13, 20, 28, .82);
+}
+
+html[data-ui="glass"] #search:focus-within {
+  border-color: var(--signal-dim);
+  background: rgba(13, 20, 28, .86);
+  box-shadow: 0 0 0 3px var(--signal-soft), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+html[data-ui="glass"] #search input {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  padding-inline-end: 28px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+
+html[data-ui="glass"] #search input::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+html[data-ui="glass"] #search #searchHint {
+  top: 50%;
+  right: auto;
+  inset-inline-end: 0;
+  padding-right: 0;
+  padding-inline-end: 10px;
+  transform: translateY(-50%);
+}
+
+html[data-ui="glass"] #search #searchHintBorder {
+  color: var(--faint);
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 14px;
+}
+
+/* ---------------------------------------------------------------- detected strip */
+html[data-ui="glass"] #filter {
+  position: sticky;
+  top: 58px;
+  z-index: 19;
+  height: auto;
+  min-height: 40px;
+  margin: 0 10px 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(13, 20, 28, .80);
+  backdrop-filter: blur(18px) saturate(120%);
+  color: var(--slate);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+html[data-ui="glass"] #filter:hover {
+  background: rgba(13, 20, 28, .86);
+}
+
+html[data-ui="glass"] #codes #filter.authgt-on {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-height: 0;
+  padding: 7px 10px;
+  border-color: rgba(240, 162, 60, .18);
+  background: rgba(240, 162, 60, .045);
+}
+
+html[data-ui="glass"] #filter.authgt-on .authgt-lead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+html[data-ui="glass"] #filter.authgt-on .authgt-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 4px var(--signal-soft);
+}
+
+html[data-ui="glass"] #filter.authgt-on .authgt-email {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ivory);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  unicode-bidi: plaintext;
+}
+
+html[data-ui="glass"] #filter.authgt-on .authgt-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-left: 0;
+  padding-inline-start: 13px;
+}
+
+html[data-ui="glass"] #filter.authgt-on .authgt-count {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--slate);
+  font-size: 9.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html[data-ui="glass"] #filter.authgt-on .authgt-hint {
+  color: var(--slate);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: .9;
+}
+
+html[data-ui="glass"] #filter.authgt-on:hover .authgt-hint {
+  color: var(--ivory);
+}
+
+/* ---------------------------------------------------------------- entries */
+html[data-ui="glass"] .entry {
+  grid-template-columns: 36px minmax(0, 1fr) 76px;
+  grid-template-areas:
+    "avatar issuer actions"
+    "avatar account actions"
+    "code code sector";
+  column-gap: 10px;
+  row-gap: 1px;
+  align-items: center;
+  margin: 0;
+  padding: 12px 10px 10px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ivory);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .16s ease-out;
+}
+
+html[data-ui="glass"] .entry:first-child {
+  border-top: 0;
+}
+
+html[data-ui="glass"] .entry:last-child {
+  margin-bottom: 12px;
+}
+
+html[data-ui="glass"] .entry:hover {
+  background: rgba(255, 255, 255, .022);
+  box-shadow: none;
+}
+
+html[data-ui="glass"] .entry:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry .avatar {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .02);
+  color: var(--slate);
+  font-size: 12px;
+  font-weight: 600;
+  align-self: start;
+}
+
+html[data-ui="glass"] .entry .avatar.has-logo {
+  background: transparent;
+}
+
+html[data-ui="glass"] .entry .avatar.has-logo img {
+  border-radius: inherit;
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry .issuer {
+  min-width: 0;
+  padding: 0;
+  padding-inline-end: 0;
+  color: var(--ivory);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry .issuer.account {
+  display: block;
+  padding-inline-end: 0;
+  color: var(--slate);
+  font-size: 11.5px;
+  font-weight: 450;
+  line-height: 1.45;
+  unicode-bidi: plaintext;
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry .code {
+  min-width: 0;
+  padding: 0;
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: .03em;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow-wrap: normal;
+}
+
+html[dir="rtl"][data-ui="glass"] #codes:not(.edit) .entry .code {
+  text-align: right;
+}
+
+html[dir="ltr"][data-ui="glass"] #codes:not(.edit) .entry .code {
+  text-align: left;
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry .sector,
+html[data-ui="glass"] #codes:not(.edit) .entry .sector svg {
+  width: 38px;
+  height: 38px;
+}
+
+html[data-ui="glass"] .entry .sector {
+  justify-self: end;
+}
+
+html[data-ui="glass"] .entry .sector::before {
+  display: none;
+}
+
+html[data-ui="glass"] .entry .sector circle {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.6px;
+  stroke-linecap: round;
+}
+
+html[data-ui="glass"] .entry .sector-num {
+  color: var(--slate);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* actions: keep them at the inline end, reveal on hover/focus */
+html[data-ui="glass"] .entry .pin,
+html[data-ui="glass"] .entry .showqr {
+  top: 8px;
+  right: auto;
+  left: auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: transparent;
+  opacity: .55;
+  transition: opacity .16s ease-out, background .16s ease-out;
+}
+
+html[data-ui="glass"] .entry .pin {
+  inset-inline-end: 8px;
+}
+
+html[data-ui="glass"] .entry .showqr {
+  inset-inline-end: 40px;
+}
+
+html[data-ui="glass"] .entry:hover .pin,
+html[data-ui="glass"] .entry:hover .showqr,
+html[data-ui="glass"] .entry:focus-within .pin,
+html[data-ui="glass"] .entry:focus-within .showqr {
+  opacity: 1;
+  background: rgba(255, 255, 255, .04);
+}
+
+html[data-ui="glass"] .entry .pin svg,
+html[data-ui="glass"] .entry .showqr svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--slate);
+}
+
+html[data-ui="glass"] .entry .pin:hover svg,
+html[data-ui="glass"] .entry .showqr:hover svg {
+  fill: var(--ivory);
+}
+
+html[data-ui="glass"] .entry .pin:focus-visible,
+html[data-ui="glass"] .entry .showqr:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+html[data-ui="glass"] .pinnedEntry {
+  border-color: var(--line);
+  background: transparent;
+}
+
+html[data-ui="glass"] .pinnedEntry .pin {
+  opacity: 1;
+  background: rgba(240, 162, 60, .10);
+}
+
+html[data-ui="glass"] .pinnedEntry .pin svg {
+  fill: var(--signal) !important;
+}
+
+/* ---------------------------------------------------------------- active account */
+html[data-ui="glass"] #codes.filter .entry:not([filtered]) {
+  position: relative;
+  background: rgba(240, 162, 60, .045);
+}
+
+html[data-ui="glass"] #codes.filter .entry:not([filtered])::before {
+  content: "";
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--signal);
+  box-shadow: 0 0 14px rgba(240, 162, 60, .35);
+}
+
+html[data-ui="glass"] #codes.filter .entry:not([filtered]) .code {
+  color: var(--ivory-strong);
+}
+
+html[data-ui="glass"] #codes.filter .entry:not([filtered]) .sector circle {
+  stroke: var(--signal);
+}
+
+html[data-ui="glass"] #codes.filter .entry:not([filtered]) .sector-num {
+  color: var(--signal);
+}
+
+/* timeout / expiring code */
+html[data-ui="glass"] #codes:not(.edit) .entry .code.timeout:not(.hotp) {
+  color: var(--signal);
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry:has(.code.timeout:not(.hotp)) .sector circle {
+  stroke: var(--signal);
+}
+
+html[data-ui="glass"] #codes:not(.edit) .entry:has(.code.timeout:not(.hotp)) .sector-num {
+  color: var(--signal);
+}
+
+/* ---------------------------------------------------------------- empty state */
+html[data-ui="glass"] #codes .no-entry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  margin: 0;
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--slate);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+html[data-ui="glass"] #codes .no-entry .empty-logo {
+  display: none;
+}
+
+html[data-ui="glass"] #codes .no-entry::before {
+  content: "";
+  width: 52px;
+  height: 52px;
+  margin: 8px auto 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 50%;
+  background: var(--mark) center / 22px no-repeat;
+  opacity: .8;
+}
+
+html[data-ui="glass"] #codes .no-entry p {
+  max-width: 27ch;
+  margin: 0 0 6px;
+  color: var(--slate);
+}
+
+html[data-ui="glass"] #codes .no-entry a {
+  color: var(--slate);
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+html[data-ui="glass"] #codes .no-entry a:hover {
+  color: var(--ivory);
+}
+
+/* ---------------------------------------------------------------- buttons */
+html[data-ui="glass"] .button,
+html[data-ui="glass"] #add,
+html[data-ui="glass"] .button-small,
+html[data-ui="glass"] #info #security-remove,
+html[data-ui="glass"] #info #security-save {
+  min-height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .03);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+html[data-ui="glass"] .button:hover,
+html[data-ui="glass"] #add:hover,
+html[data-ui="glass"] .button-small:hover {
+  border-color: var(--signal-dim);
+  color: #fff4e2;
+  background: rgba(240, 162, 60, .06);
+}
+
+html[data-ui="glass"] .button.primary,
+html[data-ui="glass"] .primary#add,
+html[data-ui="glass"] .button-small.primary {
+  border-color: var(--signal-dim);
+  background: var(--signal-soft);
+  color: #ffe9c4;
+}
+
+html[data-ui="glass"] .button.primary:hover,
+html[data-ui="glass"] .primary#add:hover {
+  background: rgba(240, 162, 60, .20);
+  color: #fff4e2;
+}
+
+/* ---------------------------------------------------------------- forms / menu */
+html[data-ui="glass"] .entry .issuerEdit input {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .03);
+  color: var(--ivory);
+}
+
+html[data-ui="glass"] .entry .issuerEdit input:focus {
+  border-color: var(--signal-dim);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+  outline: 0;
+}
+
+html[data-ui="glass"] #menu #menuBody {
+  background: var(--g900);
+}
+
+html[data-ui="glass"] #menu .menuList {
+  margin: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .02);
+  box-shadow: none;
+}
+
+html[data-ui="glass"] #notification {
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: rgba(13, 20, 28, .95);
+  color: var(--ivory);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .40);
+}
+
+html[data-ui="glass"] .message-box,
+html[data-ui="glass"] .success-card {
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--g800);
+  color: var(--ivory);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45);
+}
+
+html[data-ui="glass"] #success {
+  background: rgba(7, 11, 16, .55);
+}
+
+/* ---------------------------------------------------------------- focus */
+html[data-ui="glass"] body :focus {
+  outline: none;
+}
+
+html[data-ui="glass"] #searchInput:focus-visible {
+  outline: none;
+}
+
+html[data-ui="glass"] .entry:focus-visible,
+html[data-ui="glass"] .header .icon:focus-visible,
+html[data-ui="glass"] .entry .pin:focus-visible,
+html[data-ui="glass"] .entry .showqr:focus-visible,
+html[data-ui="glass"] .button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+html[data-ui="glass"] .entry:focus-visible {
+  outline-offset: -3px;
+}
+
+html[data-ui="glass"] .hideoutline * {
+  outline: none !important;
+}
+
+/* ---------------------------------------------------------------- RTL repairs */
+html[dir="rtl"][data-ui="glass"] #search input {
+  padding-right: 0;
+  padding-inline-end: 28px;
+}
+
+html[dir="rtl"][data-ui="glass"] #search #searchHint {
+  right: auto;
+  inset-inline-end: 0;
+}
+
+html[dir="rtl"][data-ui="glass"] .entry .issuer,
+html[dir="rtl"][data-ui="glass"] .entry .issuer.account {
+  text-align: start;
+}
+
+html[dir="rtl"][data-ui="glass"] .entry .code {
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui="glass"] *,
+  html[data-ui="glass"] *::before,
+  html[data-ui="glass"] *::after {
+    transition-duration: .001ms !important;
+    animation-duration: .001ms !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  html[data-ui="glass"] {
+    --line: rgba(233, 239, 246, .28);
+    --line-strong: rgba(233, 239, 246, .38);
+    --slate: #c6cfd8;
+    --faint: #a8b4bf;
+  }
+
+  html[data-ui="glass"] .header,
+  html[data-ui="glass"] #search,
+  html[data-ui="glass"] #filter {
+    background: var(--g900);
+    backdrop-filter: none;
+  }
+
+  html[data-ui="glass"] .entry:hover {
+    background: rgba(255, 255, 255, .06);
+  }
+}
