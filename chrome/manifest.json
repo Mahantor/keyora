@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Keyora — Codes & Passkeys",
   "short_name": "Keyora",
-  "version": "8.3.6",
+  "version": "8.3.7",
   "default_locale": "en",
   "description": "One-time codes and passkeys in a single vault.",
   "icons": {

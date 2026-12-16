@@ -95,8 +95,8 @@ dist/SHA256SUMS.txt
 To cut a release:
 
 ```bash
-git tag v1.6.80
-git push origin v1.6.80
+git tag v1.6.81
+git push origin v1.6.81
 ```
 
 ---

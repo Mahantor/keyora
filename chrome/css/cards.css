@@ -313,14 +313,15 @@ html[data-ui="glass"] #codes .pinnedEntry .pin svg {
 /* #codes.filter keeps one card un-filtered: this is "the account this page is
  * signing in", so it gets an amber edge instead of a left rail — a rail next
  * to a rounded card reads as a rendering artefact. */
-html[data-ui="glass"] #codes.filter .entry:not([filtered]) {
+/* Only when the popup really knows which account this page signs in: the
+ * popup mirrors that state as data-auth-gt-email.  Without the gate a pinned
+ * entry that merely stayed visible through the site filter was painted as
+ * "detected" as well.  The bold rail on the left edge is gone on purpose:
+ * the tinted edge and the warm background carry the state on their own. */
+html[data-ui="glass"]:not([data-auth-gt-failed="1"])[data-auth-gt-email]:not([data-auth-gt-email=""]) #codes.filter .entry:not([filtered]) {
   border-color: var(--card-edge-active);
   background: linear-gradient(172deg, rgba(45, 36, 24, .92), rgba(20, 24, 30, .94));
-  /* The amber "this is the account" marker is an inset shadow, not a 2px bar:
-   * an inset shadow is clipped by the border radius, so it bends around the
-   * card's corners the way a painted rail never does. */
   box-shadow:
-    inset 3px 0 0 0 var(--signal),
     inset 0 1px 0 rgba(255, 220, 170, .10),
     0 1px 2px rgba(0, 0, 0, .45),
     0 14px 30px -20px rgba(240, 162, 60, .45);
@@ -333,19 +334,19 @@ html[data-ui="glass"] #codes.filter .entry:not([filtered])::before {
 }
 
 
-html[data-ui="glass"] #codes.filter .entry:not([filtered]) .avatar {
+html[data-ui="glass"]:not([data-auth-gt-failed="1"])[data-auth-gt-email]:not([data-auth-gt-email=""]) #codes.filter .entry:not([filtered]) .avatar {
   border-color: rgba(240, 162, 60, .35);
 }
 
-html[data-ui="glass"] #codes.filter .entry:not([filtered]) .code {
+html[data-ui="glass"]:not([data-auth-gt-failed="1"])[data-auth-gt-email]:not([data-auth-gt-email=""]) #codes.filter .entry:not([filtered]) .code {
   color: #fff6e8;
 }
 
-html[data-ui="glass"] #codes.filter .entry:not([filtered]) .sector circle {
+html[data-ui="glass"]:not([data-auth-gt-failed="1"])[data-auth-gt-email]:not([data-auth-gt-email=""]) #codes.filter .entry:not([filtered]) .sector circle {
   stroke: var(--signal);
 }
 
-html[data-ui="glass"] #codes.filter .entry:not([filtered]) .sector-num {
+html[data-ui="glass"]:not([data-auth-gt-failed="1"])[data-auth-gt-email]:not([data-auth-gt-email=""]) #codes.filter .entry:not([filtered]) .sector-num {
   color: var(--signal);
 }
 
@@ -1017,4 +1018,32 @@ html[data-ui="glass"] #passkey-section .pk-expand .pk-close:focus-visible {
 /* In rename mode the Save button sits beside the input; keep it compact. */
 html[data-ui="glass"] #passkey-section .pk-expand .pk-edit-row .pk-btn {
   flex: 1 1 auto;
+}
+
+
+/* ------------------------------------------------------------- panel height */
+/* The popup is a 600px document, but a short browser window or a high display
+ * scale clamps the panel below that.  The list kept its fixed 544px box, so
+ * its bottom — the last cards and the end of the scroll range — fell outside
+ * the panel and no amount of scrolling brought them into view.  Let the list
+ * take whatever height the panel actually has. */
+html[data-ui="glass"] body:has(> div > #codes) {
+  height: min(600px, 100vh);
+  display: flex;
+  flex-direction: column;
+}
+html[data-ui="glass"] body:has(> div > #codes) > div {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+html[data-ui="glass"] body:has(> div > #codes) > div > .header {
+  flex: 0 0 auto;
+}
+html[data-ui="glass"] body:has(> div > #codes) #codes {
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
 }
